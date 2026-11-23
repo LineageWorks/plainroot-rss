@@ -383,9 +383,17 @@ void Reader::clear_source_filter() {
 
 void Reader::open_entry() {
   const auto entry = store_.article(selected_article_);
-  if (entry && web_url(entry->url) &&
-      !g_app_info_launch_default_for_uri(entry->url.c_str(), nullptr, nullptr))
+  if (!entry || !web_url(entry->url)) return;
+
+  const auto *opener = g_getenv("PLAINROOT_HOST_URI_OPENER");
+  if (opener && *opener) {
+    auto *process = g_subprocess_new(G_SUBPROCESS_FLAGS_NONE, nullptr, opener,
+                                     entry->url.c_str(), nullptr);
+    if (process) g_object_unref(process);
+    else error(_("Could not open the original article."));
+  } else if (!g_app_info_launch_default_for_uri(entry->url.c_str(), nullptr, nullptr)) {
     error(_("Could not open the original article."));
+  }
 }
 
 void Reader::toggle_unread() {
