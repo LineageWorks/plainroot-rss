@@ -1,0 +1,174 @@
+# Hebrew translations for plainroot-rss package.
+# Copyright (C) 2026 THE plainroot-rss'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the plainroot-rss package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-rss\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-23 12:53+0200\n"
+"PO-Revision-Date: 2026-11-23 12:53+0200\n"
+"Last-Translator: PlainrootDE contributors\n"
+"Language-Team: PlainrootDE\n"
+"Language: he\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/main.cpp:25
+msgid "Could not start Plainroot RSS."
+msgstr "לא ניתן להפעיל את Plainroot RSS."
+
+#: src/reader.cpp:118 src/reader_view.cpp:307
+msgid "Could not update the feed."
+msgstr "לא ניתן לעדכן את הערוץ."
+
+#: src/reader.cpp:269
+msgid "New feed entries"
+msgstr "פריטים חדשים בערוץ"
+
+#: src/reader.cpp:285
+msgid "Enter an HTTP or HTTPS feed URL."
+msgstr "יש להזין כתובת ערוץ ב־HTTP או ב־HTTPS."
+
+#: src/reader.cpp:290
+msgid "This feed is already subscribed."
+msgstr "כבר יש מינוי לערוץ הזה."
+
+#: src/reader.cpp:311
+msgid "Remove this feed?"
+msgstr "להסיר את הערוץ הזה?"
+
+#: src/reader.cpp:312
+msgid "Its saved entries will be removed."
+msgstr "הפריטים שנשמרו מהערוץ יוסרו."
+
+#: src/reader.cpp:313 src/reader_view.cpp:186
+msgid "Remove feed"
+msgstr "הסרת הערוץ"
+
+#: src/reader.cpp:314
+msgid "Cancel"
+msgstr "ביטול"
+
+#: src/reader.cpp:361
+msgid "Could not open the original article."
+msgstr "לא ניתן לפתוח את המאמר המקורי."
+
+#: src/reader.cpp:393
+msgid "Could not complete the action."
+msgstr "לא ניתן להשלים את הפעולה."
+
+#: src/reader_view.cpp:38
+msgid "Untitled entry"
+msgstr "פריט ללא כותרת"
+
+#: src/reader_view.cpp:67
+msgid "Application menu"
+msgstr "תפריט היישום"
+
+#: src/reader_view.cpp:87
+msgid "Minimize to tray"
+msgstr "מזעור למגש המערכת"
+
+#: src/reader_view.cpp:93
+msgid "Refresh feeds"
+msgstr "רענון הערוצים"
+
+#: src/reader_view.cpp:109
+msgid "Search entries"
+msgstr "חיפוש פריטים"
+
+#: src/reader_view.cpp:119
+msgid "Unread only"
+msgstr "רק פריטים שלא נקראו"
+
+#: src/reader_view.cpp:130 src/reader_view.cpp:280
+msgid "All feeds"
+msgstr "כל הערוצים"
+
+#: src/reader_view.cpp:131
+msgid "Clear feed filter"
+msgstr "ניקוי סינון הערוצים"
+
+#: src/reader_view.cpp:134
+msgid "Load more"
+msgstr "טעינת פריטים נוספים"
+
+#: src/reader_view.cpp:135
+msgid "Back to entries"
+msgstr "חזרה לפריטים"
+
+#: src/reader_view.cpp:138 src/reader_view.cpp:316
+msgid "Choose an entry."
+msgstr "יש לבחור פריט."
+
+#: src/reader_view.cpp:143
+msgid "Open original"
+msgstr "פתיחת המאמר המקורי"
+
+#: src/reader_view.cpp:144 src/reader_view.cpp:327
+msgid "Mark unread"
+msgstr "סימון כלא נקרא"
+
+#: src/reader_view.cpp:146
+msgid "Entries"
+msgstr "פריטים"
+
+#: src/reader_view.cpp:160
+msgid "Feed URL"
+msgstr "כתובת הערוץ"
+
+#: src/reader_view.cpp:161
+msgid "Add feed"
+msgstr "הוספת ערוץ"
+
+#: src/reader_view.cpp:164
+msgid "Feed name"
+msgstr "שם הערוץ"
+
+#: src/reader_view.cpp:165
+msgid "Save name"
+msgstr "שמירת השם"
+
+#: src/reader_view.cpp:168
+msgid "Notify about new entries"
+msgstr "שליחת התראות על פריטים חדשים"
+
+#: src/reader_view.cpp:178
+msgid "Could not save notification settings."
+msgstr "לא ניתן לשמור את הגדרות ההתראות."
+
+#: src/reader_view.cpp:185
+msgid "Show feed entries"
+msgstr "הצגת פריטי הערוץ"
+
+#: src/reader_view.cpp:188
+msgid "Feeds"
+msgstr "ערוצים"
+
+#: src/reader_view.cpp:243
+msgid "Could not open the entry."
+msgstr "לא ניתן לפתוח את הפריט."
+
+#: src/reader_view.cpp:248
+msgid "Add a feed to get started."
+msgstr "אפשר להתחיל בהוספת ערוץ."
+
+#: src/reader_view.cpp:254
+msgid "No entries match."
+msgstr "לא נמצאו פריטים תואמים."
+
+#: src/reader_view.cpp:306
+msgid "Refreshing feed…"
+msgstr "הערוץ מתרענן…"
+
+#: src/reader_view.cpp:327
+msgid "Mark read"
+msgstr "סימון כנקרא"
+
+#: src/reader_view.cpp:330
+msgid "No preview is available."
+msgstr "אין תצוגה מקדימה."

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Plainroot RSS
+Comment=Read RSS and Atom feeds
+Comment[ar]=قراءة خلاصات RSS وAtom
+Comment[de]=RSS- und Atom-Feeds lesen
+Comment[he]=קריאת ערוצי RSS ו־Atom
+Comment[ru]=Чтение лент RSS и Atom
+Exec=plainroot-rss
+Icon=application-rss+xml
+Terminal=false
+Categories=Network;News;

@@ -1,0 +1,173 @@
+# Arabic translations for plainroot-rss package.
+# Copyright (C) 2026 THE plainroot-rss'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the plainroot-rss package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-rss\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-23 12:53+0200\n"
+"PO-Revision-Date: 2026-11-23 12:53+0200\n"
+"Last-Translator: PlainrootDE contributors\n"
+"Language-Team: PlainrootDE\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/main.cpp:25
+msgid "Could not start Plainroot RSS."
+msgstr "تعذّر بدء Plainroot RSS."
+
+#: src/reader.cpp:118 src/reader_view.cpp:307
+msgid "Could not update the feed."
+msgstr "تعذّر تحديث الخلاصة."
+
+#: src/reader.cpp:269
+msgid "New feed entries"
+msgstr "عناصر جديدة في الخلاصة"
+
+#: src/reader.cpp:285
+msgid "Enter an HTTP or HTTPS feed URL."
+msgstr "أدخل عنوان خلاصة يبدأ بـ HTTP أو HTTPS."
+
+#: src/reader.cpp:290
+msgid "This feed is already subscribed."
+msgstr "أنت مشترك في هذه الخلاصة بالفعل."
+
+#: src/reader.cpp:311
+msgid "Remove this feed?"
+msgstr "هل تريد إزالة هذه الخلاصة؟"
+
+#: src/reader.cpp:312
+msgid "Its saved entries will be removed."
+msgstr "ستُزال العناصر المحفوظة من هذه الخلاصة."
+
+#: src/reader.cpp:313 src/reader_view.cpp:186
+msgid "Remove feed"
+msgstr "إزالة الخلاصة"
+
+#: src/reader.cpp:314
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: src/reader.cpp:361
+msgid "Could not open the original article."
+msgstr "تعذّر فتح المقال الأصلي."
+
+#: src/reader.cpp:393
+msgid "Could not complete the action."
+msgstr "تعذّر إتمام الإجراء."
+
+#: src/reader_view.cpp:38
+msgid "Untitled entry"
+msgstr "عنصر بلا عنوان"
+
+#: src/reader_view.cpp:67
+msgid "Application menu"
+msgstr "قائمة التطبيق"
+
+#: src/reader_view.cpp:87
+msgid "Minimize to tray"
+msgstr "تصغير إلى صينية النظام"
+
+#: src/reader_view.cpp:93
+msgid "Refresh feeds"
+msgstr "تحديث الخلاصات"
+
+#: src/reader_view.cpp:109
+msgid "Search entries"
+msgstr "البحث في العناصر"
+
+#: src/reader_view.cpp:119
+msgid "Unread only"
+msgstr "غير المقروءة فقط"
+
+#: src/reader_view.cpp:130 src/reader_view.cpp:280
+msgid "All feeds"
+msgstr "كل الخلاصات"
+
+#: src/reader_view.cpp:131
+msgid "Clear feed filter"
+msgstr "مسح عامل تصفية الخلاصة"
+
+#: src/reader_view.cpp:134
+msgid "Load more"
+msgstr "تحميل المزيد"
+
+#: src/reader_view.cpp:135
+msgid "Back to entries"
+msgstr "العودة إلى العناصر"
+
+#: src/reader_view.cpp:138 src/reader_view.cpp:316
+msgid "Choose an entry."
+msgstr "اختر عنصرًا."
+
+#: src/reader_view.cpp:143
+msgid "Open original"
+msgstr "فتح المقال الأصلي"
+
+#: src/reader_view.cpp:144 src/reader_view.cpp:327
+msgid "Mark unread"
+msgstr "وضع علامة كغير مقروء"
+
+#: src/reader_view.cpp:146
+msgid "Entries"
+msgstr "العناصر"
+
+#: src/reader_view.cpp:160
+msgid "Feed URL"
+msgstr "عنوان الخلاصة"
+
+#: src/reader_view.cpp:161
+msgid "Add feed"
+msgstr "إضافة خلاصة"
+
+#: src/reader_view.cpp:164
+msgid "Feed name"
+msgstr "اسم الخلاصة"
+
+#: src/reader_view.cpp:165
+msgid "Save name"
+msgstr "حفظ الاسم"
+
+#: src/reader_view.cpp:168
+msgid "Notify about new entries"
+msgstr "الإشعار بالعناصر الجديدة"
+
+#: src/reader_view.cpp:178
+msgid "Could not save notification settings."
+msgstr "تعذّر حفظ إعدادات الإشعارات."
+
+#: src/reader_view.cpp:185
+msgid "Show feed entries"
+msgstr "عرض عناصر الخلاصة"
+
+#: src/reader_view.cpp:188
+msgid "Feeds"
+msgstr "الخلاصات"
+
+#: src/reader_view.cpp:243
+msgid "Could not open the entry."
+msgstr "تعذّر فتح العنصر."
+
+#: src/reader_view.cpp:248
+msgid "Add a feed to get started."
+msgstr "أضف خلاصة للبدء."
+
+#: src/reader_view.cpp:254
+msgid "No entries match."
+msgstr "لا توجد عناصر مطابقة."
+
+#: src/reader_view.cpp:306
+msgid "Refreshing feed…"
+msgstr "جارٍ تحديث الخلاصة…"
+
+#: src/reader_view.cpp:327
+msgid "Mark read"
+msgstr "وضع علامة كمقروء"
+
+#: src/reader_view.cpp:330
+msgid "No preview is available."
+msgstr "لا تتوفر معاينة."
