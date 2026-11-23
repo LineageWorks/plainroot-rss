@@ -176,3 +176,19 @@ msgstr "אין תצוגה מקדימה."
 #: src/reader_images.cpp
 msgid "Attached image"
 msgstr "תמונה מצורפת"
+
+#: src/reader_view.cpp
+msgid "Previous"
+msgstr "הקודם"
+
+#: src/reader_view.cpp
+msgid "Next"
+msgstr "הבא"
+
+#: src/reader_view.cpp
+msgid "Article images"
+msgstr "תמונות הכתבה"
+
+#: src/reader_view.cpp
+msgid "Could not load attached images."
+msgstr "לא ניתן לטעון את התמונות המצורפות."

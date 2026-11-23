@@ -176,3 +176,19 @@ msgstr "Keine Vorschau verfügbar."
 #: src/reader_images.cpp
 msgid "Attached image"
 msgstr "Angehängtes Bild"
+
+#: src/reader_view.cpp
+msgid "Previous"
+msgstr "Zurück"
+
+#: src/reader_view.cpp
+msgid "Next"
+msgstr "Weiter"
+
+#: src/reader_view.cpp
+msgid "Article images"
+msgstr "Artikelbilder"
+
+#: src/reader_view.cpp
+msgid "Could not load attached images."
+msgstr "Angehängte Bilder konnten nicht geladen werden."

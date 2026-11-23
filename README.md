@@ -13,8 +13,9 @@ when a redirect changes the host or scheme.
 Open **Entries** to search titles and previews, filter to unread entries, or
 read an entry. Select **Show feed entries** from **Feeds** to filter by that
 subscription. Opening an entry marks it as read and loads up to four attached
-PNG, JPEG, GIF, or WebP images from RSS 2.0 or Atom enclosures. Animated images
-show their first frame. Preview text is extracted as plain text. **Open
+PNG, JPEG, GIF, or WebP images from RSS 2.0 or Atom enclosures. Use the carousel
+to browse multiple images with its buttons, arrow keys, or a horizontal
+touchpad gesture. Animated images show their first frame. **Open
 original** opens the article in the browser.
 
 The application refreshes on startup and every 15 minutes. The application

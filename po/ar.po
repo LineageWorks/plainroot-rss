@@ -175,3 +175,19 @@ msgstr "لا تتوفر معاينة."
 #: src/reader_images.cpp
 msgid "Attached image"
 msgstr "صورة مرفقة"
+
+#: src/reader_view.cpp
+msgid "Previous"
+msgstr "السابق"
+
+#: src/reader_view.cpp
+msgid "Next"
+msgstr "التالي"
+
+#: src/reader_view.cpp
+msgid "Article images"
+msgstr "صور المقال"
+
+#: src/reader_view.cpp
+msgid "Could not load attached images."
+msgstr "تعذّر تحميل الصور المرفقة."

@@ -156,8 +156,18 @@ bool Reader::build_ui() {
   (void)plainroot_ui_label_set_typography_v1(article_title_, PLAINROOT_UI_LABEL_TITLE_LARGE);
   article_meta_ = label({}, PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3);
   article_text_ = plainroot_ui_rich_text_create_v1(context_, 0, 0);
-  article_images_ = column(12);
+  const auto *previous_image = _("Previous");
+  const auto *next_image = _("Next");
+  const auto *image_carousel = _("Article images");
+  const plainroot_ui_carousel_options_v1 carousel{sizeof(carousel),
+      previous_image, static_cast<uint32_t>(std::strlen(previous_image)),
+      next_image, static_cast<uint32_t>(std::strlen(next_image)),
+      image_carousel, static_cast<uint32_t>(std::strlen(image_carousel))};
+  article_images_ = plainroot_ui_carousel_create_v1(context_, &carousel, 0);
+  article_image_status_ = label(_("Could not load attached images."),
+                                PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3);
   visible(article_images_, false);
+  visible(article_image_status_, false);
   auto *entry_actions = plainroot_ui_wrap_create_v1(context_, 8, 8, 0);
   open_ = button(_("Open original"), activate<&Reader::open_entry>);
   mark_ = button(_("Mark unread"), activate<&Reader::toggle_unread>, PLAINROOT_UI_BUTTON_STYLE_TEXT);
@@ -171,7 +181,8 @@ bool Reader::build_ui() {
       !add(detail_viewport_, detail_inset) || !add(detail_inset, article) || !add(article, article_title_) ||
       !add(article, article_meta_) || !add(article, entry_actions) ||
       !add(entry_actions, open_) || !add(entry_actions, mark_) ||
-      !add(article, article_images_) || !add(article, article_text_))
+      !add(article, article_images_) || !add(article, article_image_status_) ||
+      !add(article, article_text_))
     return false;
 
   auto *source_inset = plainroot_ui_padding_create_v1(context_, 16, 12, 16, 16, 1);

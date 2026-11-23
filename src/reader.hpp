@@ -16,6 +16,7 @@ struct plainroot_image;
 
 namespace plainroot::rss {
 
+inline constexpr char user_agent[] = "Plainroot RSS/0.1";
 const char *_(const char *message);
 
 class Reader final {
@@ -91,7 +92,6 @@ class Reader final {
   std::shared_ptr<int> image_lifetime_ = std::make_shared<int>(0);
   std::vector<std::string> image_urls_;
   std::array<plainroot_render_image_id, maximum_article_images> image_resources_{};
-  std::array<Widget *, maximum_article_images> image_widgets_{};
   uint64_t image_request_ = 0;
   uint64_t image_generation_ = 0;
   size_t next_image_ = 0;
@@ -106,6 +106,7 @@ class Reader final {
   Widget *source_status_ = nullptr, *filter_label_ = nullptr, *clear_filter_ = nullptr;
   Widget *article_title_ = nullptr, *article_meta_ = nullptr, *article_text_ = nullptr;
   Widget *article_images_ = nullptr;
+  Widget *article_image_status_ = nullptr;
   Widget *feedback_ = nullptr, *feedback_inset_ = nullptr;
   Widget *open_ = nullptr, *mark_ = nullptr, *more_ = nullptr;
 };

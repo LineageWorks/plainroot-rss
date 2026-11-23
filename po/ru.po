@@ -177,3 +177,19 @@ msgstr "Предпросмотр недоступен."
 #: src/reader_images.cpp
 msgid "Attached image"
 msgstr "Прикреплённое изображение"
+
+#: src/reader_view.cpp
+msgid "Previous"
+msgstr "Назад"
+
+#: src/reader_view.cpp
+msgid "Next"
+msgstr "Далее"
+
+#: src/reader_view.cpp
+msgid "Article images"
+msgstr "Изображения статьи"
+
+#: src/reader_view.cpp
+msgid "Could not load attached images."
+msgstr "Не удалось загрузить прикреплённые изображения."

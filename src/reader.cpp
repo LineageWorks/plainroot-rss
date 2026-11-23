@@ -268,7 +268,7 @@ void Reader::pump() {
     const plainroot_net_header_v1 headers[] = {
         {sizeof(plainroot_net_header_v1), "Accept",
          "application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.2"},
-        {sizeof(plainroot_net_header_v1), "User-Agent", "Plainroot RSS/0.1"}};
+        {sizeof(plainroot_net_header_v1), "User-Agent", user_agent}};
     plainroot_net_request_options_v1 request{};
     request.struct_size = sizeof(request);
     request.method = "GET";

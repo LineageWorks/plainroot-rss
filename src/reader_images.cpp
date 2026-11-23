@@ -62,10 +62,8 @@ void Reader::update_article_images(const std::vector<std::string> &urls) {
     image_urls_ = urls;
     next_image_ = 0;
     (void)plainroot_ui_widget_set_visible_v1(article_images_, 0);
-    for (auto *&widget : image_widgets_) {
-      if (widget) (void)plainroot_ui_widget_destroy_subtree_v1(widget);
-      widget = nullptr;
-    }
+    (void)plainroot_ui_widget_set_visible_v1(article_image_status_, 0);
+    (void)plainroot_ui_carousel_clear_v1(article_images_);
   }
   request_article_image();
 }
@@ -75,14 +73,15 @@ void Reader::request_article_image() {
   while (next_image_ < image_urls_.size() && next_image_ < image_resources_.size()) {
     const auto &url = image_urls_[next_image_++];
     if (!web_url(url)) continue;
-    const plainroot_net_header_v1 accept{sizeof(accept), "Accept",
-        "image/png, image/jpeg, image/gif, image/webp"};
+    const plainroot_net_header_v1 headers[] = {
+        {sizeof(plainroot_net_header_v1), "Accept", "image/png, image/jpeg, image/gif, image/webp"},
+        {sizeof(plainroot_net_header_v1), "User-Agent", user_agent}};
     plainroot_net_request_options_v1 request{};
     request.struct_size = sizeof(request);
     request.method = "GET";
     request.url = url.c_str();
-    request.headers = &accept;
-    request.header_count = 1;
+    request.headers = headers;
+    request.header_count = std::size(headers);
     request.maximum_response_bytes = maximum_image_bytes;
     request.connect_timeout_ms = 5000;
     request.total_timeout_ms = 15000;
@@ -91,6 +90,13 @@ void Reader::request_article_image() {
       image_request_ = ticket;
       return;
     }
+  }
+  uint32_t active = 0, count = 0;
+  if (!image_urls_.empty() &&
+      plainroot_ui_carousel_get_active_v1(article_images_, &active, &count) ==
+          PLAINROOT_UI_RESULT_OK && count == 0) {
+    (void)plainroot_ui_widget_set_visible_v1(article_image_status_, 1);
+    redraw();
   }
 }
 
@@ -149,11 +155,10 @@ void Reader::display_article_image(size_t index, const plainroot_image *image) {
   auto *widget = plainroot_ui_image_create_v1(context_, resource, pixels.width, pixels.height,
       preview_width, height, PLAINROOT_UI_IMAGE_FIT_CONTAIN, name, std::strlen(name), 0);
   if (!widget) return;
-  if (plainroot_ui_widget_add_child_v1(article_images_, widget) != PLAINROOT_UI_RESULT_OK) {
+  if (plainroot_ui_carousel_add_slide_v1(article_images_, widget) != PLAINROOT_UI_RESULT_OK) {
     (void)plainroot_ui_widget_destroy_subtree_v1(widget);
     return;
   }
-  image_widgets_[index] = widget;
   (void)plainroot_ui_widget_set_visible_v1(article_images_, 1);
   redraw();
 }

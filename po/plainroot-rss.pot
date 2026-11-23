@@ -176,3 +176,19 @@ msgstr ""
 #: src/reader_images.cpp
 msgid "Attached image"
 msgstr ""
+
+#: src/reader_view.cpp
+msgid "Previous"
+msgstr ""
+
+#: src/reader_view.cpp
+msgid "Next"
+msgstr ""
+
+#: src/reader_view.cpp
+msgid "Article images"
+msgstr ""
+
+#: src/reader_view.cpp
+msgid "Could not load attached images."
+msgstr ""

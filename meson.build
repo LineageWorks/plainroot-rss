@@ -2,7 +2,7 @@ project('plainroot-rss', 'cpp', version: '0.1.0', meson_version: '>=1.3.0',
         default_options: ['cpp_std=c++23', 'warning_level=3'])
 
 toolkit = dependency('plainroot-toolkit', version: '>=0.22.12')
-ui = dependency('plainroot-ui', version: '>=0.34.7')
+ui = dependency('plainroot-ui', version: '>=0.34.11')
 net = dependency('plainroot-net')
 image = dependency('plainroot-image')
 core = dependency('plainroot-core')
