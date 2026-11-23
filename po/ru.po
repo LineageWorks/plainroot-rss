@@ -26,7 +26,7 @@ msgstr "Не удалось запустить Plainroot RSS."
 msgid "Could not update the feed."
 msgstr "Не удалось обновить ленту."
 
-#: src/reader.cpp:269
+#: src/reader_notifications.cpp:94
 msgid "New feed entries"
 msgstr "Новые записи в ленте"
 
@@ -62,7 +62,7 @@ msgstr "Не удалось открыть оригинал статьи."
 msgid "Could not complete the action."
 msgstr "Не удалось выполнить действие."
 
-#: src/reader_view.cpp:38
+#: src/reader_notifications.cpp:93 src/reader_view.cpp:42
 msgid "Untitled entry"
 msgstr "Запись без заголовка"
 
@@ -190,7 +190,7 @@ msgstr "Отметить как прочитанное"
 msgid "No preview is available."
 msgstr "Предпросмотр недоступен."
 
-#: src/reader_images.cpp
+#: src/reader_images.cpp:160 src/reader_notifications.cpp:94
 msgid "Attached image"
 msgstr "Прикреплённое изображение"
 

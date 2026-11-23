@@ -69,7 +69,8 @@ int main() try {
   store.set_notifications(first, true);
   expect(!store.ingest(first, *rss) && !store.ingest(first, *rss),
       "baseline and duplicate refreshes do not notify");
-  expect(store.ingest(first, *atom) && !store.ingest(first, *atom), "notify only for new entries");
+  expect(store.ingest(first, *atom) == &atom->articles.front() && !store.ingest(first, *atom),
+      "notify with the newly inserted entry and suppress duplicates");
   const auto second = store.add_source("https://example.test/other");
   expect(!store.ingest(second, *rss) && !store.ingest(second, *atom), "second feed still opted out");
   const auto filtered = store.articles(first, "CAFÉ", true, 20);
@@ -86,6 +87,15 @@ int main() try {
       "replace image enclosures on refresh without treating the item as new");
   store.rename_source(first, "Renamed feed");
   expect(store.sources()[0].label() == "Renamed feed", "rename a feed");
+  auto batch = *rss;
+  batch.articles.push_back(atom->articles.front());
+  batch.articles.push_back(rss->articles.front());
+  batch.articles[1].key += "-new";
+  batch.articles[2].key += "-new";
+  const auto *notice = store.ingest(first, batch);
+  expect(notice == &batch.articles[1] && notice->url == atom->articles.front().url &&
+      notice->image_urls == atom->articles.front().image_urls && !store.ingest(first, batch),
+      "select the first new entry and return its link and attachments from a batch");
   store.remove_source(first);
   expect(!store.article(filtered[0].id) && store.articles(0, "", false, 20).size() == 2,
       "remove only the selected subscription and its entries");

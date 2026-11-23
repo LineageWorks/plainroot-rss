@@ -6,7 +6,9 @@ RSS and Atom, stores entries locally, and uses the active desktop theme.
 Open **Feeds** to subscribe by URL, rename or remove a subscription, or turn on
 **Notify about new entries** for a selected feed. Feeds start with notifications
 off. The first successful refresh establishes a baseline. Later refreshes send
-one notification per approved feed that contains new entries.
+one notification per approved feed that contains new entries. The notification
+links to the first new article in the feed and shows a thumbnail from its first
+image enclosure when available.
 The HTTP client follows redirects on the same origin. Use the final feed URL
 when a redirect changes the host or scheme.
 

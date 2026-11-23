@@ -6,20 +6,22 @@ ui = dependency('plainroot-ui', version: '>=0.34.11')
 net = dependency('plainroot-net')
 image = dependency('plainroot-image')
 core = dependency('plainroot-core')
-notifications = dependency('plainroot-notifications')
+notifications = dependency('plainroot-notifications', version: '>=0.8.0')
 i18n = dependency('plainroot-i18n')
 glib = dependency('glib-2.0', version: '>=2.66')
 curl = dependency('libcurl')
 gio = dependency('gio-2.0')
 bidi = dependency('fribidi')
+png = dependency('libpng', version: '>=1.6')
 xml = dependency('libxml-2.0')
 sqlite = dependency('sqlite3', version: '>=3.35')
 
 model_sources = files('src/feed.cpp', 'src/store.cpp')
 model_dependencies = [glib, curl, xml, sqlite]
 executable('plainroot-rss', model_sources,
-  ['src/main.cpp', 'src/reader.cpp', 'src/reader_view.cpp', 'src/reader_images.cpp'],
-  dependencies: [toolkit, ui, net, image, core, notifications, i18n, gio, bidi] + model_dependencies,
+  ['src/main.cpp', 'src/reader.cpp', 'src/reader_view.cpp', 'src/reader_images.cpp',
+   'src/reader_notifications.cpp'],
+  dependencies: [toolkit, ui, net, image, core, notifications, i18n, gio, bidi, png] + model_dependencies,
   install: true)
 
 model_test = executable('rss-model-test', model_sources, 'tests/model_test.cpp',

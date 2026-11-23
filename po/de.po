@@ -25,7 +25,7 @@ msgstr "Plainroot RSS konnte nicht gestartet werden."
 msgid "Could not update the feed."
 msgstr "Der Feed konnte nicht aktualisiert werden."
 
-#: src/reader.cpp:269
+#: src/reader_notifications.cpp:94
 msgid "New feed entries"
 msgstr "Neue Feed-Einträge"
 
@@ -61,7 +61,7 @@ msgstr "Der Originalartikel konnte nicht geöffnet werden."
 msgid "Could not complete the action."
 msgstr "Die Aktion konnte nicht abgeschlossen werden."
 
-#: src/reader_view.cpp:38
+#: src/reader_notifications.cpp:93 src/reader_view.cpp:42
 msgid "Untitled entry"
 msgstr "Eintrag ohne Titel"
 
@@ -189,7 +189,7 @@ msgstr "Als gelesen markieren"
 msgid "No preview is available."
 msgstr "Keine Vorschau verfügbar."
 
-#: src/reader_images.cpp
+#: src/reader_images.cpp:160 src/reader_notifications.cpp:94
 msgid "Attached image"
 msgstr "Angehängtes Bild"
 

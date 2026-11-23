@@ -25,7 +25,7 @@ msgstr "לא ניתן להפעיל את Plainroot RSS."
 msgid "Could not update the feed."
 msgstr "לא ניתן לעדכן את הערוץ."
 
-#: src/reader.cpp:269
+#: src/reader_notifications.cpp:94
 msgid "New feed entries"
 msgstr "פריטים חדשים בערוץ"
 
@@ -61,7 +61,7 @@ msgstr "לא ניתן לפתוח את המאמר המקורי."
 msgid "Could not complete the action."
 msgstr "לא ניתן להשלים את הפעולה."
 
-#: src/reader_view.cpp:38
+#: src/reader_notifications.cpp:93 src/reader_view.cpp:42
 msgid "Untitled entry"
 msgstr "פריט ללא כותרת"
 
@@ -189,7 +189,7 @@ msgstr "סימון כנקרא"
 msgid "No preview is available."
 msgstr "אין תצוגה מקדימה."
 
-#: src/reader_images.cpp
+#: src/reader_images.cpp:160 src/reader_notifications.cpp:94
 msgid "Attached image"
 msgstr "תמונה מצורפת"
 

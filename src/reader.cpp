@@ -1,7 +1,6 @@
 #include "reader.hpp"
 
 #include <plainroot/i18n/i18n.h>
-#include <plainroot/notifications/client.h>
 #include <plainroot/ui/content.h>
 #include <plainroot/ui/style.h>
 
@@ -17,9 +16,6 @@
 
 namespace plainroot::rss {
 namespace {
-
-constexpr auto app_id = "org.plainroot.Rss";
-constexpr auto app_title = "Plainroot RSS";
 
 uint32_t direction() {
   return plainroot_i18n_get_layout_direction_v1() == PLAINROOT_I18N_LAYOUT_DIRECTION_RTL
@@ -55,24 +51,6 @@ std::array<uint8_t, 32 * 32 * 4> rss_icon() {
     }
   }
   return image;
-}
-
-void notify_new_entries(const Source &feed) {
-  struct Notice { std::string summary, body; };
-  const std::unique_ptr<char, decltype(&g_free)> body(
-      g_markup_escape_text(feed.label().c_str(), -1), g_free);
-  auto notice = std::make_unique<Notice>(Notice{_("New feed entries"), body.get()});
-  auto *task = g_task_new(nullptr, nullptr, nullptr, nullptr);
-  g_task_set_task_data(task, notice.release(), [](void *data) { delete static_cast<Notice *>(data); });
-  g_task_run_in_thread(task, [](GTask *task, void *, void *data, GCancellable *) {
-    const auto &message = *static_cast<Notice *>(data);
-    const plainroot_notification_v1 notification{sizeof(notification), message.summary.c_str(),
-        message.body.c_str(), app_title, "application-rss+xml", 0, -1, PLAINROOT_NOTIFICATION_NORMAL};
-    uint32_t id = 0;
-    g_task_return_boolean(task, plainroot_notifications_send_v1(&notification, &id) ==
-        PLAINROOT_NOTIFICATIONS_OK);
-  });
-  g_object_unref(task);
 }
 
 }  // namespace
@@ -300,6 +278,10 @@ void Reader::complete(const plainroot_net_event_v1 &event) {
     complete_article_image(event);
     return;
   }
+  if (pending_notices_.contains(event.request_id)) {
+    complete_notice_image(event);
+    return;
+  }
   const auto request = pending_.find(event.request_id);
   if (request == pending_.end()) return;
   const auto id = request->second;
@@ -313,7 +295,7 @@ void Reader::complete(const plainroot_net_event_v1 &event) {
       const auto document = parse_feed(
           {reinterpret_cast<const char *>(event.data), event.data_size}, feed->url);
       if (document) {
-        if (store_.ingest(id, *document)) notify_new_entries(*feed);
+        if (const auto *entry = store_.ingest(id, *document)) notify_new_entries(*feed, *entry);
         status_[id] = Status::idle;
       }
     }

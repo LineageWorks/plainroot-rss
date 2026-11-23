@@ -24,7 +24,7 @@ msgstr "تعذّر بدء Plainroot RSS."
 msgid "Could not update the feed."
 msgstr "تعذّر تحديث الخلاصة."
 
-#: src/reader.cpp:269
+#: src/reader_notifications.cpp:94
 msgid "New feed entries"
 msgstr "عناصر جديدة في الخلاصة"
 
@@ -60,7 +60,7 @@ msgstr "تعذّر فتح المقال الأصلي."
 msgid "Could not complete the action."
 msgstr "تعذّر إتمام الإجراء."
 
-#: src/reader_view.cpp:38
+#: src/reader_notifications.cpp:93 src/reader_view.cpp:42
 msgid "Untitled entry"
 msgstr "عنصر بلا عنوان"
 
@@ -188,7 +188,7 @@ msgstr "وضع علامة كمقروء"
 msgid "No preview is available."
 msgstr "لا تتوفر معاينة."
 
-#: src/reader_images.cpp
+#: src/reader_images.cpp:160 src/reader_notifications.cpp:94
 msgid "Attached image"
 msgstr "صورة مرفقة"
 

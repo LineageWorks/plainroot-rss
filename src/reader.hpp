@@ -10,6 +10,7 @@
 #include <deque>
 #include <map>
 #include <memory>
+#include <span>
 #include <string>
 
 struct plainroot_image;
@@ -17,7 +18,10 @@ struct plainroot_image;
 namespace plainroot::rss {
 
 inline constexpr char user_agent[] = "Plainroot RSS/0.1";
+inline constexpr char app_id[] = "org.plainroot.Rss";
+inline constexpr char app_title[] = "Plainroot RSS";
 const char *_(const char *message);
+plainroot_image *decode_feed_image(std::span<const uint8_t> bytes);
 
 class Reader final {
  public:
@@ -29,6 +33,10 @@ class Reader final {
   using Widget = plainroot_ui_widget;
   using Action = void (Reader::*)();
   enum class Status { idle, loading, failed };
+  struct FeedNotice {
+    int64_t source;
+    std::string summary, body, image_alt;
+  };
 
   bool build_ui();
   void show_window();
@@ -45,6 +53,10 @@ class Reader final {
   void request_article_image();
   void complete_article_image(const plainroot_net_event_v1 &event);
   void display_article_image(size_t index, const plainroot_image *image);
+  uint64_t submit_image_request(const std::string &url, uint32_t timeout_ms);
+  void notify_new_entries(const Source &feed, const Article &entry);
+  void complete_notice_image(const plainroot_net_event_v1 &event);
+  static void send_notice(FeedNotice notice, std::span<const uint8_t> image = {});
 
   void refresh();
   void queue(int64_t id);
@@ -94,6 +106,7 @@ class Reader final {
   std::map<int64_t, Status> status_;
   std::deque<int64_t> queue_;
   std::map<uint64_t, int64_t> pending_;
+  std::map<uint64_t, FeedNotice> pending_notices_;
   std::shared_ptr<int> image_lifetime_ = std::make_shared<int>(0);
   std::vector<std::string> image_urls_;
   std::array<plainroot_render_image_id, maximum_article_images> image_resources_{};

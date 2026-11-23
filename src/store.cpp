@@ -171,7 +171,7 @@ void Store::set_notifications(int64_t id, bool enabled) {
   Query(db_, "UPDATE sources SET notify=? WHERE id=?").bind(1, enabled).bind(2, id).step();
 }
 
-bool Store::ingest(int64_t source, const FeedDocument &feed) {
+const Article *Store::ingest(int64_t source, const FeedDocument &feed) {
   exec(db_, "BEGIN IMMEDIATE");
   try {
     bool notify = false;
@@ -181,7 +181,7 @@ bool Store::ingest(int64_t source, const FeedDocument &feed) {
       exists = row.bind(1, source).step();
       if (exists) notify = row.number(0) && row.number(1);
     }
-    bool inserted = false;
+    const Article *new_entry = nullptr;
     if (exists) {
       Query insert(db_, R"SQL(
         INSERT INTO articles(source,entry_key,title,body,url,date,published_at)
@@ -196,8 +196,8 @@ bool Store::ingest(int64_t source, const FeedDocument &feed) {
       Query clear_images(db_, "DELETE FROM article_images WHERE source=? AND entry_key=?");
       Query add_image(db_, "INSERT INTO article_images(source,entry_key,position,url) VALUES (?,?,?,?)");
       for (auto entry = feed.articles.rbegin(); entry != feed.articles.rend(); ++entry) {
-        if (notify && !inserted) {
-          inserted = !known.bind(1, source).bind(2, entry->key).step();
+        if (notify) {
+          if (!known.bind(1, source).bind(2, entry->key).step()) new_entry = &*entry;
           known.reset();
         }
         insert.bind(1, source).bind(2, entry->key).bind(3, entry->title)
@@ -215,7 +215,7 @@ bool Store::ingest(int64_t source, const FeedDocument &feed) {
           .bind(1, feed.title).bind(2, source).step();
     }
     exec(db_, "COMMIT");
-    return notify && inserted;
+    return new_entry;
   } catch (...) {
     sqlite3_exec(db_, "ROLLBACK", nullptr, nullptr, nullptr);
     throw;

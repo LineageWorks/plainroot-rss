@@ -36,21 +36,44 @@ plainroot_image_format_v1 image_format(std::span<const uint8_t> bytes) {
 
 void decode(GTask *task, gpointer, gpointer task_data, GCancellable *) {
   const auto &job = *static_cast<ImageDecode *>(task_data);
-  plainroot_image *image = nullptr;
-  plainroot_core_stream_reader *stream = nullptr;
-  const auto format = image_format(job.bytes);
-  if (format != 0 &&
-      plainroot_core_stream_reader_open_memory_v1(job.bytes.data(), job.bytes.size(),
-                                                 &stream) == PLAINROOT_CORE_STREAM_OK) {
-    (void)plainroot_image_load_reader_v1(stream, format, &image, nullptr, 0);
-    plainroot_core_stream_reader_release_v1(stream);
-  }
-  g_task_return_pointer(task, image, [](gpointer data) {
+  g_task_return_pointer(task, decode_feed_image(job.bytes), [](gpointer data) {
     plainroot_image_destroy(static_cast<plainroot_image *>(data));
   });
 }
 
 }  // namespace
+
+plainroot_image *decode_feed_image(std::span<const uint8_t> bytes) {
+  plainroot_image *image = nullptr;
+  plainroot_core_stream_reader *stream = nullptr;
+  const auto format = image_format(bytes);
+  if (format != 0 &&
+      plainroot_core_stream_reader_open_memory_v1(bytes.data(), bytes.size(),
+                                                 &stream) == PLAINROOT_CORE_STREAM_OK) {
+    (void)plainroot_image_load_reader_v1(stream, format, &image, nullptr, 0);
+    plainroot_core_stream_reader_release_v1(stream);
+  }
+  return image;
+}
+
+uint64_t Reader::submit_image_request(const std::string &url, uint32_t timeout_ms) {
+  if (!web_url(url)) return 0;
+  const plainroot_net_header_v1 headers[] = {
+      {sizeof(plainroot_net_header_v1), "Accept", "image/png, image/jpeg, image/gif, image/webp"},
+      {sizeof(plainroot_net_header_v1), "User-Agent", user_agent}};
+  plainroot_net_request_options_v1 request{};
+  request.struct_size = sizeof(request);
+  request.method = "GET";
+  request.url = url.c_str();
+  request.headers = headers;
+  request.header_count = std::size(headers);
+  request.maximum_response_bytes = maximum_image_bytes;
+  request.connect_timeout_ms = 5000;
+  request.total_timeout_ms = timeout_ms;
+  uint64_t ticket = 0;
+  if (plainroot_net_client_submit_v1(net_, &request, &ticket) != PLAINROOT_NET_OK) return 0;
+  return ticket;
+}
 
 void Reader::update_article_images(const std::vector<std::string> &urls) {
   if (image_urls_ != urls) {
@@ -71,25 +94,8 @@ void Reader::update_article_images(const std::vector<std::string> &urls) {
 void Reader::request_article_image() {
   if (!window_ || !image_renderer_ready_ || image_request_ != 0 || decoding_image_) return;
   while (next_image_ < image_urls_.size() && next_image_ < image_resources_.size()) {
-    const auto &url = image_urls_[next_image_++];
-    if (!web_url(url)) continue;
-    const plainroot_net_header_v1 headers[] = {
-        {sizeof(plainroot_net_header_v1), "Accept", "image/png, image/jpeg, image/gif, image/webp"},
-        {sizeof(plainroot_net_header_v1), "User-Agent", user_agent}};
-    plainroot_net_request_options_v1 request{};
-    request.struct_size = sizeof(request);
-    request.method = "GET";
-    request.url = url.c_str();
-    request.headers = headers;
-    request.header_count = std::size(headers);
-    request.maximum_response_bytes = maximum_image_bytes;
-    request.connect_timeout_ms = 5000;
-    request.total_timeout_ms = 15000;
-    uint64_t ticket = 0;
-    if (plainroot_net_client_submit_v1(net_, &request, &ticket) == PLAINROOT_NET_OK) {
-      image_request_ = ticket;
-      return;
-    }
+    image_request_ = submit_image_request(image_urls_[next_image_++], 15000);
+    if (image_request_ != 0) return;
   }
   uint32_t active = 0, count = 0;
   if (!image_urls_.empty() &&

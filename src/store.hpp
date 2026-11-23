@@ -32,7 +32,8 @@ class Store final {
   void remove_source(int64_t id);
   void rename_source(int64_t id, std::string_view name);
   void set_notifications(int64_t id, bool enabled);
-  bool ingest(int64_t source, const FeedDocument &feed);
+  // Returns a newly inserted entry from feed when the subscription should notify.
+  const Article *ingest(int64_t source, const FeedDocument &feed);
   std::vector<Article> articles(int64_t source, std::string_view query,
                                 bool unread, int64_t limit,
                                 DateOrder order = DateOrder::newest_first) const;

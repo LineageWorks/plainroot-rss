@@ -25,7 +25,7 @@ msgstr ""
 msgid "Could not update the feed."
 msgstr ""
 
-#: src/reader.cpp:269
+#: src/reader_notifications.cpp:94
 msgid "New feed entries"
 msgstr ""
 
@@ -61,7 +61,7 @@ msgstr ""
 msgid "Could not complete the action."
 msgstr ""
 
-#: src/reader_view.cpp:38
+#: src/reader_notifications.cpp:93 src/reader_view.cpp:42
 msgid "Untitled entry"
 msgstr ""
 
@@ -189,7 +189,7 @@ msgstr ""
 msgid "No preview is available."
 msgstr ""
 
-#: src/reader_images.cpp
+#: src/reader_images.cpp:160 src/reader_notifications.cpp:94
 msgid "Attached image"
 msgstr ""
 
