@@ -22,6 +22,7 @@ int main() try {
   const auto rss = parse_feed(R"(
     <rss version="2.0"><channel><title>Example feed</title>
       <item><title>Café</title><guid>article-a</guid><link>/cafes</link>
+        <pubDate>Mon, 23 Nov 2026 10:00:00 +0300</pubDate>
         <description><![CDATA[<p>Hello &amp; welcome</p><img src="inline.png"><script>discard this</script>]]></description>
         <enclosure url="https://example.test/cafe.jpg" length="1024" type="image/jpeg"/>
         <enclosure url="https://example.test/menu.png" length="2048" type="image/png"/>
@@ -44,6 +45,7 @@ int main() try {
   const auto atom = parse_feed(R"(
     <feed xmlns="http://www.w3.org/2005/Atom"><title>Atom feed</title>
       <entry xml:base="https://example.test/articles/"><id>article-b</id><title>Another entry</title>
+        <updated>2026-11-23T06:30:00Z</updated>
         <link rel="self" href="atom.xml"/><link href="b"/>
         <link rel="enclosure" type="image/webp" href="photo.webp"/>
         <content type="text">Keep &lt;tag&gt; as text.</content>
@@ -88,6 +90,33 @@ int main() try {
   expect(!store.article(filtered[0].id) && store.articles(0, "", false, 20).size() == 2,
       "remove only the selected subscription and its entries");
 
+  const auto third = store.add_source("https://example.test/third");
+  auto dated = *atom;
+  dated.articles[0].date = "2026-11-23T07:00:00.250Z";
+  dated.articles[0].body = "CAFÉ";
+  dated.articles.push_back({"another", "Café undated", "", "", "", 0, 0, true, {}});
+  dated.articles.push_back({"invalid", "Invalid date", "", "", "unavailable", 0, 0, true, {}});
+  store.ingest(third, dated);
+  const auto recent = store.articles(0, "", false, 20);
+  const auto oldest = store.articles(0, "", false, 20, DateOrder::oldest_first);
+  expect(recent.size() == 5 && recent[0].feed == third && recent[1].key == rss->articles[0].key &&
+      recent[2].feed == second && recent[2].key == atom->articles[0].key &&
+      recent[3].key == "another" && recent[4].key == "invalid",
+      "sort RSS and Atom dates across sources by UTC timestamp including fractions");
+  expect(oldest.size() == 5 && oldest[0].key == atom->articles[0].key && oldest[0].feed == second &&
+      oldest[1].key == rss->articles[0].key && oldest[2].feed == third &&
+      oldest[3].key == "invalid" && oldest[4].key == "another",
+      "show undated entries after dated entries in either order");
+  const auto page = store.articles(third, "café", true, 1);
+  expect(page.size() == 1 && page[0].key == atom->articles[0].key, "show only one matching row on this page");
+  store.mark_all_read(third, "café");
+  expect(store.articles(third, "café", true, 20).empty() &&
+      store.articles(third, "", true, 20).size() == 1 &&
+      store.articles(second, "café", true, 20).size() == 1,
+      "mark matches beyond the page read while preserving other queries and sources");
+  store.mark_all_read(0, "");
+  expect(store.articles(0, "", true, 20).empty(), "mark every feed read when unfiltered");
+
   const std::unique_ptr<char, decltype(&g_free)> temporary(
       g_dir_make_tmp("plainroot-rss-model-XXXXXX", nullptr), g_free);
   expect(temporary != nullptr, "create a private database fixture");
@@ -98,20 +127,25 @@ int main() try {
     disk.set_notifications(id, true);
     expect(!disk.ingest(id, *rss), "suppress notifications on the first refresh");
     disk.set_unread(disk.articles(id, "", false, 20)[0].id, false);
+    disk.ingest(id, *atom);
   }
   {
     sqlite3 *handle = nullptr;
     expect(sqlite3_open(path.c_str(), &handle) == SQLITE_OK, "open pre-enclosure fixture");
     const std::unique_ptr<sqlite3, decltype(&sqlite3_close)> legacy(handle, sqlite3_close);
-    expect(sqlite3_exec(legacy.get(), "DROP TABLE article_images", nullptr, nullptr, nullptr) ==
-        SQLITE_OK, "simulate a database created before image enclosures");
+    expect(sqlite3_exec(legacy.get(), R"SQL(
+        DROP TABLE article_images;
+        DROP INDEX articles_by_date;
+        ALTER TABLE articles DROP COLUMN published_at;
+      )SQL", nullptr, nullptr, nullptr) == SQLITE_OK, "simulate a database before enclosures and date sorting");
   }
   {
     Store disk(path);
     const auto feeds = disk.sources();
     const auto entries = disk.articles(0, "", false, 20);
-    expect(feeds.size() == 1 && feeds[0].notify && entries.size() == 1 && !entries[0].unread,
-        "restore the feed, approval and read state from disk");
+    expect(feeds.size() == 1 && feeds[0].notify && entries.size() == 2 &&
+        entries[0].key == rss->articles[0].key && !entries[0].unread && entries[1].key == atom->articles[0].key,
+        "backfill stored publication dates and preserve feed, approval and read state");
     expect(disk.article(entries[0].id)->image_urls.empty() &&
         !disk.ingest(feeds[0].id, *rss), "upgrade the store and deduplicate across a restart");
     expect(disk.article(entries[0].id)->image_urls == rss->articles[0].image_urls,

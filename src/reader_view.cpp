@@ -126,25 +126,51 @@ bool Reader::build_ui() {
     uint32_t length = 0;
     if (plainroot_ui_text_field_get_text_v1(widget, &value, &length) == PLAINROOT_UI_RESULT_OK) {
       reader.query_.assign(value, length);
-      reader.limit_ = 100;
-      reader.schedule_lists();
+      reader.reset_entry_list();
     }
   });
   const auto *unread = _("Unread only");
-  auto *filter = plainroot_ui_switch_create_v1(context_, unread, std::strlen(unread), 0, 0,
+  auto *unread_filter = plainroot_ui_switch_create_v1(context_, unread, std::strlen(unread), 0, 0,
       [](void *data, Widget *widget) {
         auto &reader = *static_cast<Reader *>(data);
         uint32_t value = 0;
         if (plainroot_ui_switch_get_checked_v1(widget, &value) == PLAINROOT_UI_RESULT_OK) {
           reader.unread_only_ = value != 0;
-          reader.limit_ = 100;
-          reader.schedule_lists();
+          reader.reset_entry_list();
         }
       }, this);
-  filter_label_ = label(_("All feeds"));
-  clear_filter_ = button(_("Clear feed filter"), activate<&Reader::clear_source_filter>,
-                         PLAINROOT_UI_BUTTON_STYLE_TEXT);
-  auto *article_viewport = plainroot_ui_vertical_scroll_area_create_v1(context_, 0, 0, 1);
+  source_filter_ = button(_("All feeds"), [](void *data, Widget *) {
+    auto &reader = *static_cast<Reader *>(data);
+    (void)plainroot_ui_menu_set_open_v1(reader.source_filter_menu_, 1);
+    reader.redraw();
+  }, PLAINROOT_UI_BUTTON_STYLE_OUTLINED);
+  const auto *source_hint = _("Filter by source");
+  (void)plainroot_ui_widget_set_tooltip_v1(source_filter_, source_hint, std::strlen(source_hint));
+  (void)plainroot_ui_button_set_text_alignment_v1(source_filter_, PLAINROOT_UI_ALIGN_START);
+  auto *entry_filters = plainroot_ui_wrap_create_v1(context_, 8, 8, 0);
+  const auto *sort_label = _("Sort by date");
+  auto *sort = plainroot_ui_dropdown_create_v1(context_, sort_label, std::strlen(sort_label), 0,
+      [](void *data, Widget *widget) {
+        auto &reader = *static_cast<Reader *>(data);
+        int32_t value = 0;
+        uint32_t selected = 0;
+        if (plainroot_ui_dropdown_get_value_v1(widget, &value, &selected) != PLAINROOT_UI_RESULT_OK ||
+            !selected) return;
+        const auto order = value == 0 ? DateOrder::newest_first : DateOrder::oldest_first;
+        if (reader.date_order_ == order) return;
+        reader.date_order_ = order;
+        reader.reset_entry_list();
+      }, this);
+  const auto *newest = _("Newest first");
+  const auto *oldest = _("Oldest first");
+  if (!add(sort, plainroot_ui_list_box_option_create_v1(context_, newest, std::strlen(newest), 0, 0)) ||
+      !add(sort, plainroot_ui_list_box_option_create_v1(context_, oldest, std::strlen(oldest), 1, 0)) ||
+      plainroot_ui_dropdown_set_value_v1(sort, 0) != PLAINROOT_UI_RESULT_OK)
+    return false;
+  (void)plainroot_ui_widget_set_tooltip_v1(sort, sort_label, std::strlen(sort_label));
+  mark_all_ = button(_("Mark all as read"), activate<&Reader::mark_all_read>,
+                     PLAINROOT_UI_BUTTON_STYLE_TEXT);
+  article_viewport_ = plainroot_ui_vertical_scroll_area_create_v1(context_, 0, 0, 1);
   // A scroll area takes the list box through a container.
   article_list_container_ = column(0);
   more_ = button(_("Load more"), activate<&Reader::more>, PLAINROOT_UI_BUTTON_STYLE_TEXT);
@@ -174,8 +200,9 @@ bool Reader::build_ui() {
 
   if (!add(root, tabs_) || !page(_("Entries"), entry_inset) || !add(entry_inset, panes) ||
       !add(panes, entries_) || !add(panes, detail_) || !add(entries_, search) ||
-      !add(entries_, filter) || !add(entries_, filter_label_) || !add(entries_, clear_filter_) ||
-      !add(entries_, article_viewport) || !add(article_viewport, article_list_container_) ||
+      !add(entries_, source_filter_) || !add(entries_, entry_filters) ||
+      !add(entry_filters, sort) || !add(entry_filters, unread_filter) || !add(entry_filters, mark_all_) ||
+      !add(entries_, article_viewport_) || !add(article_viewport_, article_list_container_) ||
       !add(entries_, more_) ||
       !add(detail_, back_) || !add(detail_, detail_viewport_) ||
       !add(detail_viewport_, detail_inset) || !add(detail_inset, article) || !add(article, article_title_) ||
@@ -243,7 +270,7 @@ void Reader::rebuild_lists() {
   sources_ = std::move(latest_sources);
   if (managed_source_ && source(managed_source_) == nullptr) managed_source_ = 0;
   if (filter_source_ && source(filter_source_) == nullptr) filter_source_ = 0;
-  articles_ = store_.articles(filter_source_, query_, unread_only_, limit_ + 1);
+  articles_ = store_.articles(filter_source_, query_, unread_only_, limit_ + 1, date_order_);
   visible(more_, articles_.size() > static_cast<size_t>(limit_));
   if (articles_.size() > static_cast<size_t>(limit_)) articles_.pop_back();
 
@@ -319,13 +346,43 @@ void Reader::rebuild_lists() {
     if (article.id == selected_article_) (void)plainroot_ui_list_box_set_value_v1(article_list_, index);
   }
   syncing_ = false;
-  const auto *filtered = source(filter_source_);
-  text(filter_label_, filtered ? filtered->label() : _("All feeds"));
-  visible(clear_filter_, filtered != nullptr);
+  (void)plainroot_ui_widget_set_enabled_v1(mark_all_, !articles_.empty());
+  update_source_filter(sources_changed);
   update_source();
   update_article();
   layout_panes();
   redraw();
+}
+
+void Reader::update_source_filter(bool sources_changed) {
+  if (sources_changed) {
+    if (source_filter_menu_) (void)plainroot_ui_widget_destroy_subtree_v1(source_filter_menu_);
+    source_filter_menu_ = plainroot_ui_menu_create_v1(context_, source_filter_, 0);
+    if (plainroot_ui_menu_set_max_height_v1(source_filter_menu_, 320) != PLAINROOT_UI_RESULT_OK)
+      throw std::runtime_error("could not create the source filter menu");
+    source_filter_items_.clear();
+    const auto add_option = [&](std::string_view name) {
+      auto *item = plainroot_ui_menu_radio_item_create_v1(context_, name.data(), name.size(), 0, 0,
+          [](void *data, Widget *widget) {
+            auto &reader = *static_cast<Reader *>(data);
+            const auto &items = reader.source_filter_items_;
+            const auto item = std::find(items.begin(), items.end(), widget);
+            if (item == items.end()) return;
+            const auto index = item - items.begin();
+            reader.filter_entries(index == 0 ? 0 : reader.sources_[index - 1].id);
+          }, this);
+      if (!add(source_filter_menu_, item))
+        throw std::runtime_error("could not add a source filter option");
+      source_filter_items_.push_back(item);
+    };
+    add_option(_("All feeds"));
+    for (const auto &feed : sources_) add_option(feed.label());
+  }
+  const auto *filtered = source(filter_source_);
+  const auto index = filtered ? filtered - sources_.data() + 1 : 0;
+  (void)plainroot_ui_menu_radio_item_set_selected_v1(source_filter_items_[index], 1);
+  text(source_filter_, filtered ? filtered->label() : _("All feeds"));
+  (void)plainroot_ui_widget_set_enabled_v1(source_filter_, !sources_.empty());
 }
 
 void Reader::update_source() {

@@ -9,6 +9,8 @@ struct sqlite3;
 
 namespace plainroot::rss {
 
+enum class DateOrder { newest_first, oldest_first };
+
 struct Source {
   int64_t id;
   std::string url, name;
@@ -32,9 +34,11 @@ class Store final {
   void set_notifications(int64_t id, bool enabled);
   bool ingest(int64_t source, const FeedDocument &feed);
   std::vector<Article> articles(int64_t source, std::string_view query,
-                                bool unread, int64_t limit) const;
+                                bool unread, int64_t limit,
+                                DateOrder order = DateOrder::newest_first) const;
   std::optional<Article> article(int64_t id) const;
   void set_unread(int64_t id, bool unread);
+  void mark_all_read(int64_t source, std::string_view query);
 
  private:
   sqlite3 *db_ = nullptr;

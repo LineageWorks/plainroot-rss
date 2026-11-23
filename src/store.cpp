@@ -1,5 +1,6 @@
 #include "store.hpp"
 
+#include <curl/curl.h>
 #include <glib.h>
 #include <sqlite3.h>
 
@@ -56,6 +57,33 @@ Article read_article(const Query &row) {
           row.number(0), row.number(1), row.number(7) != 0, {}};
 }
 
+void publication_time(sqlite3_context *context, int, sqlite3_value **values) {
+  const auto *date = reinterpret_cast<const char *>(sqlite3_value_text(values[0]));
+  if (date == nullptr || *date == '\0') {
+    sqlite3_result_null(context);
+    return;
+  }
+  static const std::unique_ptr<GTimeZone, decltype(&g_time_zone_unref)> utc(
+      g_time_zone_new_utc(), g_time_zone_unref);
+  const std::unique_ptr<GDateTime, decltype(&g_date_time_unref)> iso(
+      g_date_time_new_from_iso8601(date, utc.get()), g_date_time_unref);
+  if (iso) {
+    sqlite3_result_int64(context, g_date_time_to_unix(iso.get()) * G_USEC_PER_SEC +
+        g_date_time_get_microsecond(iso.get()));
+    return;
+  }
+  const auto seconds = curl_getdate(date, nullptr);
+  if (seconds == -1) sqlite3_result_null(context);
+  else sqlite3_result_int64(context, static_cast<int64_t>(seconds) * G_USEC_PER_SEC);
+}
+
+bool has_publication_time(sqlite3 *db) {
+  Query columns(db, "PRAGMA table_info(articles)");
+  while (columns.step())
+    if (columns.text(1) == "published_at") return true;
+  return false;
+}
+
 }  // namespace
 
 Store::Store(const std::filesystem::path &path) {
@@ -75,6 +103,7 @@ Store::Store(const std::filesystem::path &path) {
         id INTEGER PRIMARY KEY, source INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
         entry_key TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL,
         url TEXT NOT NULL, date TEXT NOT NULL, unread INTEGER NOT NULL DEFAULT 1,
+        published_at INTEGER,
         UNIQUE(source, entry_key)
       );
       CREATE TABLE IF NOT EXISTS article_images (
@@ -96,6 +125,18 @@ Store::Store(const std::filesystem::path &path) {
           auto *folded = g_utf8_casefold(reinterpret_cast<const char *>(text), -1);
           sqlite3_result_text(context, folded, -1, g_free);
         }, nullptr, nullptr, nullptr));
+    require(db_, sqlite3_create_function_v2(db_, "publication_time", 1,
+        SQLITE_UTF8 | SQLITE_DETERMINISTIC, nullptr, publication_time,
+        nullptr, nullptr, nullptr));
+    if (!has_publication_time(db_)) {
+      exec(db_, "BEGIN IMMEDIATE");
+      if (!has_publication_time(db_)) {
+        exec(db_, "ALTER TABLE articles ADD COLUMN published_at INTEGER");
+        exec(db_, "UPDATE articles SET published_at=publication_time(date)");
+      }
+      exec(db_, "COMMIT");
+    }
+    exec(db_, "CREATE INDEX IF NOT EXISTS articles_by_date ON articles(published_at DESC, id DESC)");
   } catch (...) {
     sqlite3_close(db_);
     throw;
@@ -143,9 +184,11 @@ bool Store::ingest(int64_t source, const FeedDocument &feed) {
     bool inserted = false;
     if (exists) {
       Query insert(db_, R"SQL(
-        INSERT INTO articles(source,entry_key,title,body,url,date) VALUES (?,?,?,?,?,?)
+        INSERT INTO articles(source,entry_key,title,body,url,date,published_at)
+          VALUES (?1,?2,?3,?4,?5,?6,publication_time(?6))
         ON CONFLICT(source,entry_key) DO UPDATE SET
-          title=excluded.title, body=excluded.body, url=excluded.url, date=excluded.date
+          title=excluded.title, body=excluded.body, url=excluded.url, date=excluded.date,
+          published_at=excluded.published_at
         WHERE articles.title<>excluded.title OR articles.body<>excluded.body
           OR articles.url<>excluded.url OR articles.date<>excluded.date
       )SQL");
@@ -180,14 +223,17 @@ bool Store::ingest(int64_t source, const FeedDocument &feed) {
 }
 
 std::vector<Article> Store::articles(int64_t source, std::string_view query,
-                                     bool unread, int64_t limit) const {
-  Query select(db_, R"SQL(
+                                     bool unread, int64_t limit, DateOrder order) const {
+  std::string sql = R"SQL(
     SELECT id,source,entry_key,title,'' AS body,url,date,unread FROM articles
-    WHERE (?1=0 OR source=?1) AND (?2=0 OR unread=1)
-      AND (?3='' OR instr(fold(title || char(10) || body), fold(?3))>0)
-    ORDER BY id DESC LIMIT ?4
-  )SQL");
-  select.bind(1, source).bind(2, unread).bind(3, query).bind(4, limit);
+    WHERE (?1=0 OR source=?1) AND (?2='' OR instr(fold(title || char(10) || body), fold(?2))>0)
+      AND (?3=0 OR unread=1)
+  )SQL";
+  sql += order == DateOrder::oldest_first ?
+      "ORDER BY published_at ASC NULLS LAST, id ASC LIMIT ?4" :
+      "ORDER BY published_at DESC NULLS LAST, id DESC LIMIT ?4";
+  Query select(db_, sql.c_str());
+  select.bind(1, source).bind(2, query).bind(3, unread).bind(4, limit);
   std::vector<Article> result;
   while (select.step()) result.push_back(read_article(select));
   return result;
@@ -205,6 +251,14 @@ std::optional<Article> Store::article(int64_t id) const {
 
 void Store::set_unread(int64_t id, bool unread) {
   Query(db_, "UPDATE articles SET unread=? WHERE id=?").bind(1, unread).bind(2, id).step();
+}
+
+void Store::mark_all_read(int64_t source, std::string_view query) {
+  Query(db_, R"SQL(
+    UPDATE articles SET unread=0
+    WHERE (?1=0 OR source=?1) AND (?2='' OR instr(fold(title || char(10) || body), fold(?2))>0)
+      AND unread=1
+  )SQL").bind(1, source).bind(2, query).step();
 }
 
 }  // namespace plainroot::rss

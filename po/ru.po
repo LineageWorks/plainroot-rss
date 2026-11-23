@@ -86,13 +86,29 @@ msgstr "Поиск записей"
 msgid "Unread only"
 msgstr "Только непрочитанные"
 
-#: src/reader_view.cpp:130 src/reader_view.cpp:280
+#: src/reader_view.cpp:142 src/reader_view.cpp:378 src/reader_view.cpp:384
 msgid "All feeds"
 msgstr "Все ленты"
 
-#: src/reader_view.cpp:131
-msgid "Clear feed filter"
-msgstr "Сбросить фильтр ленты"
+#: src/reader_view.cpp:147
+msgid "Filter by source"
+msgstr "Фильтр по источнику"
+
+#: src/reader_view.cpp:151
+msgid "Sort by date"
+msgstr "Сортировать по дате"
+
+#: src/reader_view.cpp:164
+msgid "Newest first"
+msgstr "Сначала новые"
+
+#: src/reader_view.cpp:165
+msgid "Oldest first"
+msgstr "Сначала старые"
+
+#: src/reader_view.cpp:171
+msgid "Mark all as read"
+msgstr "Отметить все как прочитанные"
 
 #: src/reader_view.cpp:134
 msgid "Load more"

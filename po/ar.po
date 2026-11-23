@@ -84,13 +84,29 @@ msgstr "البحث في العناصر"
 msgid "Unread only"
 msgstr "غير المقروءة فقط"
 
-#: src/reader_view.cpp:130 src/reader_view.cpp:280
+#: src/reader_view.cpp:142 src/reader_view.cpp:378 src/reader_view.cpp:384
 msgid "All feeds"
 msgstr "كل الخلاصات"
 
-#: src/reader_view.cpp:131
-msgid "Clear feed filter"
-msgstr "مسح عامل تصفية الخلاصة"
+#: src/reader_view.cpp:147
+msgid "Filter by source"
+msgstr "التصفية حسب المصدر"
+
+#: src/reader_view.cpp:151
+msgid "Sort by date"
+msgstr "الترتيب حسب التاريخ"
+
+#: src/reader_view.cpp:164
+msgid "Newest first"
+msgstr "الأحدث أولًا"
+
+#: src/reader_view.cpp:165
+msgid "Oldest first"
+msgstr "الأقدم أولًا"
+
+#: src/reader_view.cpp:171
+msgid "Mark all as read"
+msgstr "وضع علامة مقروء على الكل"
 
 #: src/reader_view.cpp:134
 msgid "Load more"

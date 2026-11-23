@@ -85,13 +85,29 @@ msgstr "חיפוש פריטים"
 msgid "Unread only"
 msgstr "רק פריטים שלא נקראו"
 
-#: src/reader_view.cpp:130 src/reader_view.cpp:280
+#: src/reader_view.cpp:142 src/reader_view.cpp:378 src/reader_view.cpp:384
 msgid "All feeds"
 msgstr "כל הערוצים"
 
-#: src/reader_view.cpp:131
-msgid "Clear feed filter"
-msgstr "ניקוי סינון הערוצים"
+#: src/reader_view.cpp:147
+msgid "Filter by source"
+msgstr "סינון לפי מקור"
+
+#: src/reader_view.cpp:151
+msgid "Sort by date"
+msgstr "מיון לפי תאריך"
+
+#: src/reader_view.cpp:164
+msgid "Newest first"
+msgstr "מהחדש לישן"
+
+#: src/reader_view.cpp:165
+msgid "Oldest first"
+msgstr "מהישן לחדש"
+
+#: src/reader_view.cpp:171
+msgid "Mark all as read"
+msgstr "סימון הכול כנקרא"
 
 #: src/reader_view.cpp:134
 msgid "Load more"

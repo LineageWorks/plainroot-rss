@@ -241,6 +241,12 @@ void Reader::schedule_lists() {
   }, this);
 }
 
+void Reader::reset_entry_list() {
+  limit_ = 100;
+  (void)plainroot_ui_scroll_area_set_offset_v1(article_viewport_, 0, 0);
+  schedule_lists();
+}
+
 const Source *Reader::source(int64_t id) const {
   const auto item = std::ranges::find(sources_, id, &Source::id);
   return item == sources_.end() ? nullptr : &*item;
@@ -384,16 +390,19 @@ void Reader::remove_source() {
 }
 
 void Reader::show_source_entries() {
-  filter_source_ = managed_source_;
   reading_ = false;
-  limit_ = 100;
   (void)plainroot_ui_tabs_set_active_v1(tabs_, 0);
-  schedule_lists();
+  filter_entries(managed_source_);
 }
 
-void Reader::clear_source_filter() {
-  filter_source_ = 0;
-  limit_ = 100;
+void Reader::filter_entries(int64_t source) {
+  if (filter_source_ != source) selected_article_ = 0;
+  filter_source_ = source;
+  reset_entry_list();
+}
+
+void Reader::mark_all_read() {
+  store_.mark_all_read(filter_source_, query_);
   schedule_lists();
 }
 
