@@ -83,7 +83,7 @@ class Reader final {
 
   Widget *tabs_ = nullptr, *menu_ = nullptr, *minimize_item_ = nullptr;
   Widget *entries_ = nullptr, *detail_ = nullptr, *back_ = nullptr;
-  Widget *source_viewport_ = nullptr, *article_viewport_ = nullptr, *detail_viewport_ = nullptr;
+  Widget *source_viewport_ = nullptr, *article_list_container_ = nullptr, *detail_viewport_ = nullptr;
   Widget *source_list_ = nullptr, *article_list_ = nullptr;
   Widget *source_controls_ = nullptr, *url_ = nullptr, *name_ = nullptr, *notify_ = nullptr;
   Widget *source_status_ = nullptr, *filter_label_ = nullptr, *clear_filter_ = nullptr;

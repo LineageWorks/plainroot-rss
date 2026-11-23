@@ -144,7 +144,9 @@ bool Reader::build_ui() {
   filter_label_ = label(_("All feeds"));
   clear_filter_ = button(_("Clear feed filter"), activate<&Reader::clear_source_filter>,
                          PLAINROOT_UI_BUTTON_STYLE_TEXT);
-  article_viewport_ = column(0, 1);
+  auto *article_viewport = plainroot_ui_vertical_scroll_area_create_v1(context_, 0, 0, 1);
+  // A scroll area takes the list box through a container.
+  article_list_container_ = column(0);
   more_ = button(_("Load more"), activate<&Reader::more>, PLAINROOT_UI_BUTTON_STYLE_TEXT);
   back_ = button(_("Back to entries"), activate<&Reader::back>, PLAINROOT_UI_BUTTON_STYLE_TEXT);
   detail_viewport_ = plainroot_ui_vertical_scroll_area_create_v1(context_, 460, 160, 1);
@@ -161,7 +163,8 @@ bool Reader::build_ui() {
   if (!add(root, tabs_) || !page(_("Entries"), entry_inset) || !add(entry_inset, panes) ||
       !add(panes, entries_) || !add(panes, detail_) || !add(entries_, search) ||
       !add(entries_, filter) || !add(entries_, filter_label_) || !add(entries_, clear_filter_) ||
-      !add(entries_, article_viewport_) || !add(entries_, more_) ||
+      !add(entries_, article_viewport) || !add(article_viewport, article_list_container_) ||
+      !add(entries_, more_) ||
       !add(detail_, back_) || !add(detail_, detail_viewport_) ||
       !add(detail_viewport_, detail_inset) || !add(detail_inset, article) || !add(article, article_title_) ||
       !add(article, article_meta_) || !add(article, entry_actions) ||
@@ -277,7 +280,8 @@ void Reader::rebuild_lists() {
     article_list_ = plainroot_ui_label_create_v1(context_, message, std::strlen(message),
                                                  PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3, 0);
   }
-  if ((sources_changed && !add(source_viewport_, source_list_)) || !add(article_viewport_, article_list_))
+  if ((sources_changed && !add(source_viewport_, source_list_)) ||
+      !add(article_list_container_, article_list_))
     throw std::runtime_error("could not attach a feed or article list");
 
   syncing_ = true;
