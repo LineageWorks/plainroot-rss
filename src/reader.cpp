@@ -386,6 +386,13 @@ void Reader::open_entry() {
   if (!entry || !web_url(entry->url)) return;
 
   const auto *opener = g_getenv("PLAINROOT_HOST_URI_OPENER");
+  const auto *staged = g_getenv("PLAINROOT_STAGED_PREFIX");
+  std::unique_ptr<char, decltype(&g_free)> staged_opener(nullptr, g_free);
+  if ((!opener || !*opener) && staged && *staged) {
+    staged_opener.reset(g_build_filename(staged, "libexec", "plainroot-open-host-uri", nullptr));
+    if (g_file_test(staged_opener.get(), G_FILE_TEST_IS_EXECUTABLE))
+      opener = staged_opener.get();
+  }
   if (opener && *opener) {
     auto *process = g_subprocess_new(G_SUBPROCESS_FLAGS_NONE, nullptr, opener,
                                      entry->url.c_str(), nullptr);
