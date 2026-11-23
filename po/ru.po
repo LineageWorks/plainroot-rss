@@ -173,3 +173,7 @@ msgstr "Отметить как прочитанное"
 #: src/reader_view.cpp:330
 msgid "No preview is available."
 msgstr "Предпросмотр недоступен."
+
+#: src/reader_images.cpp
+msgid "Attached image"
+msgstr "Прикреплённое изображение"

@@ -53,7 +53,7 @@ class Query final {
 
 Article read_article(const Query &row) {
   return {row.text(2), row.text(3), row.text(4), row.text(5), row.text(6),
-          row.number(0), row.number(1), row.number(7) != 0};
+          row.number(0), row.number(1), row.number(7) != 0, {}};
 }
 
 }  // namespace
@@ -76,6 +76,14 @@ Store::Store(const std::filesystem::path &path) {
         entry_key TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL,
         url TEXT NOT NULL, date TEXT NOT NULL, unread INTEGER NOT NULL DEFAULT 1,
         UNIQUE(source, entry_key)
+      );
+      CREATE TABLE IF NOT EXISTS article_images (
+        source INTEGER NOT NULL,
+        entry_key TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        url TEXT NOT NULL,
+        PRIMARY KEY(source, entry_key, position),
+        FOREIGN KEY(source, entry_key) REFERENCES articles(source, entry_key) ON DELETE CASCADE
       );
     )SQL");
     require(db_, sqlite3_create_function_v2(db_, "fold", 1, SQLITE_UTF8 | SQLITE_DETERMINISTIC,
@@ -142,6 +150,8 @@ bool Store::ingest(int64_t source, const FeedDocument &feed) {
           OR articles.url<>excluded.url OR articles.date<>excluded.date
       )SQL");
       Query known(db_, "SELECT 1 FROM articles WHERE source=? AND entry_key=?");
+      Query clear_images(db_, "DELETE FROM article_images WHERE source=? AND entry_key=?");
+      Query add_image(db_, "INSERT INTO article_images(source,entry_key,position,url) VALUES (?,?,?,?)");
       for (auto entry = feed.articles.rbegin(); entry != feed.articles.rend(); ++entry) {
         if (notify && !inserted) {
           inserted = !known.bind(1, source).bind(2, entry->key).step();
@@ -150,6 +160,13 @@ bool Store::ingest(int64_t source, const FeedDocument &feed) {
         insert.bind(1, source).bind(2, entry->key).bind(3, entry->title)
             .bind(4, entry->body).bind(5, entry->url).bind(6, entry->date).step();
         insert.reset();
+        clear_images.bind(1, source).bind(2, entry->key).step();
+        clear_images.reset();
+        for (size_t index = 0; index < entry->image_urls.size(); ++index) {
+          add_image.bind(1, source).bind(2, entry->key).bind(3, index)
+              .bind(4, entry->image_urls[index]).step();
+          add_image.reset();
+        }
       }
       Query(db_, "UPDATE sources SET title=coalesce(nullif(?,''),title),initialized=1 WHERE id=?")
           .bind(1, feed.title).bind(2, source).step();
@@ -178,7 +195,12 @@ std::vector<Article> Store::articles(int64_t source, std::string_view query,
 
 std::optional<Article> Store::article(int64_t id) const {
   Query select(db_, "SELECT id,source,entry_key,title,body,url,date,unread FROM articles WHERE id=?");
-  return select.bind(1, id).step() ? std::optional(read_article(select)) : std::nullopt;
+  if (!select.bind(1, id).step()) return std::nullopt;
+  auto result = read_article(select);
+  Query images(db_, "SELECT url FROM article_images WHERE source=? AND entry_key=? ORDER BY position");
+  images.bind(1, result.feed).bind(2, result.key);
+  while (images.step()) result.image_urls.push_back(images.text(0));
+  return result;
 }
 
 void Store::set_unread(int64_t id, bool unread) {

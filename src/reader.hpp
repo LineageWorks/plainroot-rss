@@ -6,9 +6,13 @@
 #include <plainroot/net/net.h>
 #include <plainroot/toolkit/toolkit.h>
 
+#include <array>
 #include <deque>
 #include <map>
+#include <memory>
 #include <string>
+
+struct plainroot_image;
 
 namespace plainroot::rss {
 
@@ -34,6 +38,10 @@ class Reader final {
   void rebuild_lists();
   void update_source();
   void update_article();
+  void update_article_images(const std::vector<std::string> &urls);
+  void request_article_image();
+  void complete_article_image(const plainroot_net_event_v1 &event);
+  void display_article_image(size_t index, const plainroot_image *image);
 
   void refresh();
   void queue(int64_t id);
@@ -80,6 +88,15 @@ class Reader final {
   std::map<int64_t, Status> status_;
   std::deque<int64_t> queue_;
   std::map<uint64_t, int64_t> pending_;
+  std::shared_ptr<int> image_lifetime_ = std::make_shared<int>(0);
+  std::vector<std::string> image_urls_;
+  std::array<plainroot_render_image_id, maximum_article_images> image_resources_{};
+  std::array<Widget *, maximum_article_images> image_widgets_{};
+  uint64_t image_request_ = 0;
+  uint64_t image_generation_ = 0;
+  size_t next_image_ = 0;
+  bool image_renderer_ready_ = false;
+  bool decoding_image_ = false;
 
   Widget *tabs_ = nullptr, *menu_ = nullptr, *minimize_item_ = nullptr;
   Widget *entries_ = nullptr, *detail_ = nullptr, *back_ = nullptr;
@@ -88,6 +105,7 @@ class Reader final {
   Widget *source_controls_ = nullptr, *url_ = nullptr, *name_ = nullptr, *notify_ = nullptr;
   Widget *source_status_ = nullptr, *filter_label_ = nullptr, *clear_filter_ = nullptr;
   Widget *article_title_ = nullptr, *article_meta_ = nullptr, *article_text_ = nullptr;
+  Widget *article_images_ = nullptr;
   Widget *feedback_ = nullptr, *feedback_inset_ = nullptr;
   Widget *open_ = nullptr, *mark_ = nullptr, *more_ = nullptr;
 };

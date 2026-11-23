@@ -172,3 +172,7 @@ msgstr ""
 #: src/reader_view.cpp:330
 msgid "No preview is available."
 msgstr ""
+
+#: src/reader_images.cpp
+msgid "Attached image"
+msgstr ""

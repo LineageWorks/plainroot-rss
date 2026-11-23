@@ -1,3 +1,4 @@
 src/main.cpp
 src/reader.cpp
+src/reader_images.cpp
 src/reader_view.cpp

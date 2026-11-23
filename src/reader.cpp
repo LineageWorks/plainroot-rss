@@ -84,6 +84,7 @@ const char *_(const char *message) {
 Reader::Reader() : store_(std::filesystem::path(g_get_user_data_dir()) / "plainroot/rss/reader.sqlite3") {}
 
 Reader::~Reader() {
+  image_lifetime_.reset();
   for (const auto source : {net_source_, poll_source_, update_source_})
     if (source != 0) g_source_remove(source);
   if (net_ != nullptr) plainroot_net_client_release_v1(net_);
@@ -208,11 +209,22 @@ void Reader::show_window() {
         reader.compact_ = state->width < 752;
         reader.layout_panes();
       }, this);
+  (void)plainroot_toolkit_window_set_ready_callback_v1(window_,
+      [](void *data, plainroot_toolkit_window *) {
+        auto &reader = *static_cast<Reader *>(data);
+        reader.image_renderer_ready_ = true;
+        reader.invoke(&Reader::update_article);
+      }, this);
 }
 
 void Reader::minimize() {
   if (window_ == nullptr || !plainroot_toolkit_tray_item_is_available_v1(tray_)) return;
-  if (plainroot_toolkit_window_destroy(window_) == PLAINROOT_TOOLKIT_RESULT_OK) window_ = nullptr;
+  if (plainroot_toolkit_window_destroy(window_) == PLAINROOT_TOOLKIT_RESULT_OK) {
+    window_ = nullptr;
+    image_renderer_ready_ = false;
+    image_resources_.fill(0);
+    update_article_images({});
+  }
 }
 
 void Reader::redraw() {
@@ -278,6 +290,10 @@ void Reader::pump() {
 }
 
 void Reader::complete(const plainroot_net_event_v1 &event) {
+  if (image_request_ != 0 && event.request_id == image_request_) {
+    complete_article_image(event);
+    return;
+  }
   const auto request = pending_.find(event.request_id);
   if (request == pending_.end()) return;
   const auto id = request->second;

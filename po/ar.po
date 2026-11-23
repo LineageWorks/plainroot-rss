@@ -171,3 +171,7 @@ msgstr "وضع علامة كمقروء"
 #: src/reader_view.cpp:330
 msgid "No preview is available."
 msgstr "لا تتوفر معاينة."
+
+#: src/reader_images.cpp
+msgid "Attached image"
+msgstr "صورة مرفقة"

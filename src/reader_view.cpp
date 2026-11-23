@@ -156,6 +156,8 @@ bool Reader::build_ui() {
   (void)plainroot_ui_label_set_typography_v1(article_title_, PLAINROOT_UI_LABEL_TITLE_LARGE);
   article_meta_ = label({}, PLAINROOT_UI_COLOR_ON_SURFACE_VARIANT_V3);
   article_text_ = plainroot_ui_rich_text_create_v1(context_, 0, 0);
+  article_images_ = column(12);
+  visible(article_images_, false);
   auto *entry_actions = plainroot_ui_wrap_create_v1(context_, 8, 8, 0);
   open_ = button(_("Open original"), activate<&Reader::open_entry>);
   mark_ = button(_("Mark unread"), activate<&Reader::toggle_unread>, PLAINROOT_UI_BUTTON_STYLE_TEXT);
@@ -168,7 +170,8 @@ bool Reader::build_ui() {
       !add(detail_, back_) || !add(detail_, detail_viewport_) ||
       !add(detail_viewport_, detail_inset) || !add(detail_inset, article) || !add(article, article_title_) ||
       !add(article, article_meta_) || !add(article, entry_actions) ||
-      !add(entry_actions, open_) || !add(entry_actions, mark_) || !add(article, article_text_))
+      !add(entry_actions, open_) || !add(entry_actions, mark_) ||
+      !add(article, article_images_) || !add(article, article_text_))
     return false;
 
   auto *source_inset = plainroot_ui_padding_create_v1(context_, 16, 12, 16, 16, 1);
@@ -354,10 +357,12 @@ void Reader::update_article() {
   visible(open_, article && !article->url.empty());
   visible(mark_, article.has_value());
   if (article) text(mark_, article->unread ? _("Mark read") : _("Mark unread"));
+  if (article) update_article_images(article->image_urls);
+  else update_article_images({});
   std::string_view body;
   if (article) {
     body = article->body;
-    if (body.empty()) body = _("No preview is available.");
+    if (body.empty() && article->image_urls.empty()) body = _("No preview is available.");
     if (body.size() > 65536) {
       size_t limit = 65536;
       while ((static_cast<unsigned char>(body[limit]) & 0xc0) == 0x80) --limit;

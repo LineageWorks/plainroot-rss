@@ -5,6 +5,8 @@
 #include <libxml/parser.h>
 #include <libxml/uri.h>
 
+#include <algorithm>
+#include <charconv>
 #include <memory>
 
 namespace plainroot::rss {
@@ -82,6 +84,16 @@ std::string markup_text(const xmlNode *node, bool atom) {
   return trim(html ? std::move(output) : std::move(text));
 }
 
+std::string resolve_link(const xmlNode *node, std::string_view source,
+                         const std::string &url) {
+  if (url.empty()) return {};
+  auto base = owned(xmlNodeGetBase(node->doc, node));
+  if (!web_url(base)) base = owned(xmlBuildURI(BAD_CAST base.c_str(), BAD_CAST std::string(source).c_str()));
+  const auto &origin = base.empty() ? std::string(source) : base;
+  auto absolute = owned(xmlBuildURI(BAD_CAST url.c_str(), BAD_CAST origin.c_str()));
+  return web_url(absolute) ? absolute : std::string{};
+}
+
 std::string link(const xmlNode *node, std::string_view source, bool atom) {
   std::string url;
   const xmlNode *link_node = nullptr;
@@ -98,12 +110,41 @@ std::string link(const xmlNode *node, std::string_view source, bool atom) {
       if (!url.empty()) break;
     }
   }
-  if (url.empty()) return {};
-  auto base = owned(xmlNodeGetBase(node->doc, link_node));
-  if (!web_url(base)) base = owned(xmlBuildURI(BAD_CAST base.c_str(), BAD_CAST std::string(source).c_str()));
-  const auto &origin = base.empty() ? std::string(source) : base;
-  auto absolute = owned(xmlBuildURI(BAD_CAST url.c_str(), BAD_CAST origin.c_str()));
-  return web_url(absolute) ? absolute : std::string{};
+  return link_node ? resolve_link(link_node, source, url) : std::string{};
+}
+
+std::vector<std::string> image_enclosures(const xmlNode *node, std::string_view source,
+                                          bool atom) {
+  std::vector<std::string> urls;
+  for (auto *entry = node->children;
+       entry != nullptr && urls.size() < maximum_article_images; entry = entry->next) {
+    if (atom ? !named(entry, "link") || attribute(entry, "rel") != "enclosure"
+             : !named(entry, "enclosure") || entry->ns != nullptr)
+      continue;
+
+    auto type = attribute(entry, "type");
+    if (const auto end = type.find(';'); end != std::string::npos) type.resize(end);
+    type = trim(std::move(type));
+    if (g_ascii_strcasecmp(type.c_str(), "image/png") != 0 &&
+        g_ascii_strcasecmp(type.c_str(), "image/jpeg") != 0 &&
+        g_ascii_strcasecmp(type.c_str(), "image/gif") != 0 &&
+        g_ascii_strcasecmp(type.c_str(), "image/webp") != 0)
+      continue;
+
+    const auto length = trim(attribute(entry, "length"));
+    if (!atom || !length.empty()) {
+      size_t bytes = 0;
+      const auto end = length.data() + length.size();
+      const auto parsed = std::from_chars(length.data(), end, bytes);
+      if (parsed.ec != std::errc{} || parsed.ptr != end || bytes > maximum_image_bytes)
+        continue;
+    }
+    auto url = trim(attribute(entry, atom ? "href" : "url"));
+    if (atom) url = resolve_link(entry, source, url);
+    if (web_url(url) && std::ranges::find(urls, url) == urls.end())
+      urls.push_back(std::move(url));
+  }
+  return urls;
 }
 
 }  // namespace
@@ -133,6 +174,7 @@ std::optional<FeedDocument> parse_feed(std::string_view xml, std::string_view so
   const auto *root = xmlDocGetRootElement(document.get());
   const bool atom = named(root, "feed");
   const bool rdf = named(root, "RDF");
+  const bool rss2 = named(root, "rss") && attribute(root, "version") == "2.0";
   const auto *channel = atom ? root : (named(root, "rss") || rdf) ? child(root, "channel") : nullptr;
   if (channel == nullptr) return std::nullopt;
   FeedDocument feed;
@@ -146,6 +188,7 @@ std::optional<FeedDocument> parse_feed(std::string_view xml, std::string_view so
     if (body == nullptr) body = child(node, atom ? "summary" : "description");
     article.body = markup_text(body, atom);
     article.url = link(node, source, atom);
+    if (rss2 || atom) article.image_urls = image_enclosures(node, source, atom);
     article.date = trim(content(child(node, atom ? "published" : "pubDate")));
     if (article.date.empty()) article.date = trim(content(child(node, atom ? "updated" : "date")));
     article.date = shortened(std::move(article.date), 256);

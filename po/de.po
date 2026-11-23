@@ -172,3 +172,7 @@ msgstr "Als gelesen markieren"
 #: src/reader_view.cpp:330
 msgid "No preview is available."
 msgstr "Keine Vorschau verfügbar."
+
+#: src/reader_images.cpp
+msgid "Attached image"
+msgstr "Angehängtes Bild"
