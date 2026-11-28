@@ -33,12 +33,12 @@ in `$XDG_DATA_HOME/plainroot/rss/reader.sqlite3`.
 
 ## Build and run
 
-From the `plainroot-desktop` workspace root:
+From the `plainroot-desktop-consumers` workspace root:
 
 ```sh
 just run-rss
 meson test -C build/plainroot-rss --print-errorlogs
-just run-staged plainroot-rss
+just stage
 ```
 
 A Wayland session is required. Tray support and desktop notifications use
