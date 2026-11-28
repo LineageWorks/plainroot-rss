@@ -26,7 +26,8 @@ executable('plainroot-rss', model_sources,
 
 model_test = executable('rss-model-test', model_sources, 'tests/model_test.cpp',
   include_directories: include_directories('src'),
-  dependencies: model_dependencies)
+  dependencies: model_dependencies,
+  build_by_default: get_option('build_tests'))
 test('Feed parsing, filtering, persistence and notification opt-in', model_test)
 
 install_data('data/org.plainroot.Rss.desktop',
