@@ -68,10 +68,14 @@ bool Reader::build_ui() {
     if (plainroot_ui_button_set_style_v1(widget, style) != PLAINROOT_UI_RESULT_OK) return nullptr;
     return widget;
   };
-  const auto input = [&](const char *placeholder, uint32_t limit,
+  const auto input = [&](const char *caption, uint32_t limit,
                          plainroot_ui_value_changed_fn callback = nullptr, float flex = 0) {
-    return plainroot_ui_text_field_create_v1(context_, "", 0, placeholder, std::strlen(placeholder),
-                                             limit, flex, callback, this);
+    const auto length = std::strlen(caption);
+    auto *widget = plainroot_ui_text_field_create_v1(context_, "", 0, caption, length,
+                                                    limit, flex, callback, this);
+    if (plainroot_ui_widget_set_accessible_name_v1(widget, caption, length) != PLAINROOT_UI_RESULT_OK)
+      return static_cast<Widget *>(nullptr);
+    return widget;
   };
   const auto page = [&](const char *caption, Widget *child) {
     auto *tab = plainroot_ui_tab_create_v1(context_, caption, std::strlen(caption));
