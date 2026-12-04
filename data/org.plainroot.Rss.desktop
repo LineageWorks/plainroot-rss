@@ -7,6 +7,6 @@ Comment[de]=RSS- und Atom-Feeds lesen
 Comment[he]=קריאת ערוצי RSS ו־Atom
 Comment[ru]=Чтение лент RSS и Atom
 Exec=plainroot-rss
-Icon=application-rss+xml
+Icon=plainroot-rss
 Terminal=false
 Categories=Network;News;
