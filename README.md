@@ -43,3 +43,17 @@ just stage
 
 A Wayland session is required. Tray support and desktop notifications use
 the session's StatusNotifier host and notification service.
+
+For a standalone build, install the Plainroot development packages and the
+system dependencies listed in [meson.build](meson.build), then run:
+
+```sh
+meson setup build
+meson compile -C build
+meson test -C build --print-errorlogs
+```
+
+## License
+
+Plainroot RSS is licensed under the GNU General Public License, version 3 or
+any later version. See [LICENSE](LICENSE).
