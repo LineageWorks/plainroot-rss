@@ -207,3 +207,27 @@ msgstr "صور المقال"
 #: src/reader_view.cpp
 msgid "Could not load attached images."
 msgstr "تعذّر تحميل الصور المرفقة."
+
+msgid "Close RSS"
+msgstr "إغلاق قارئ RSS"
+
+msgid "Show subscriptions"
+msgstr "إظهار الاشتراكات"
+
+msgid "Toggle floating mode"
+msgstr "تبديل وضع النافذة العائمة"
+
+msgid "Subscriptions"
+msgstr "الاشتراكات"
+
+msgid "Choose a feed."
+msgstr "اختر موجزًا."
+
+msgid "Selected feed"
+msgstr "الموجز المحدد"
+
+msgid "No entries yet."
+msgstr "لا توجد مقالات بعد."
+
+msgid "Unread entry"
+msgstr "مقال غير مقروء"

@@ -208,3 +208,27 @@ msgstr "Artikelbilder"
 #: src/reader_view.cpp
 msgid "Could not load attached images."
 msgstr "Angehängte Bilder konnten nicht geladen werden."
+
+msgid "Close RSS"
+msgstr "RSS schließen"
+
+msgid "Show subscriptions"
+msgstr "Abonnements anzeigen"
+
+msgid "Toggle floating mode"
+msgstr "Fenstermodus umschalten"
+
+msgid "Subscriptions"
+msgstr "Abonnements"
+
+msgid "Choose a feed."
+msgstr "Wähle einen Feed aus."
+
+msgid "Selected feed"
+msgstr "Ausgewählter Feed"
+
+msgid "No entries yet."
+msgstr "Noch keine Einträge."
+
+msgid "Unread entry"
+msgstr "Ungelesener Eintrag"

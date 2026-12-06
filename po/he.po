@@ -208,3 +208,27 @@ msgstr "תמונות הכתבה"
 #: src/reader_view.cpp
 msgid "Could not load attached images."
 msgstr "לא ניתן לטעון את התמונות המצורפות."
+
+msgid "Close RSS"
+msgstr "סגירת RSS"
+
+msgid "Show subscriptions"
+msgstr "הצגת מינויים"
+
+msgid "Toggle floating mode"
+msgstr "החלפת מצב חלון צף"
+
+msgid "Subscriptions"
+msgstr "מינויים"
+
+msgid "Choose a feed."
+msgstr "בחרו עדכון."
+
+msgid "Selected feed"
+msgstr "העדכון הנבחר"
+
+msgid "No entries yet."
+msgstr "אין עדיין פריטים."
+
+msgid "Unread entry"
+msgstr "פריט שלא נקרא"

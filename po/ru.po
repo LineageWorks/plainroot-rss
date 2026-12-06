@@ -209,3 +209,27 @@ msgstr "Изображения статьи"
 #: src/reader_view.cpp
 msgid "Could not load attached images."
 msgstr "Не удалось загрузить прикреплённые изображения."
+
+msgid "Close RSS"
+msgstr "Закрыть RSS"
+
+msgid "Show subscriptions"
+msgstr "Показать подписки"
+
+msgid "Toggle floating mode"
+msgstr "Переключить плавающий режим"
+
+msgid "Subscriptions"
+msgstr "Подписки"
+
+msgid "Choose a feed."
+msgstr "Выберите ленту."
+
+msgid "Selected feed"
+msgstr "Выбранная лента"
+
+msgid "No entries yet."
+msgstr "Записей пока нет."
+
+msgid "Unread entry"
+msgstr "Непрочитанная запись"

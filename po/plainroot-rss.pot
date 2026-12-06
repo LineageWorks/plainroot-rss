@@ -208,3 +208,27 @@ msgstr ""
 #: src/reader_view.cpp
 msgid "Could not load attached images."
 msgstr ""
+
+msgid "Close RSS"
+msgstr ""
+
+msgid "Show subscriptions"
+msgstr ""
+
+msgid "Toggle floating mode"
+msgstr ""
+
+msgid "Subscriptions"
+msgstr ""
+
+msgid "Choose a feed."
+msgstr ""
+
+msgid "Selected feed"
+msgstr ""
+
+msgid "No entries yet."
+msgstr ""
+
+msgid "Unread entry"
+msgstr ""

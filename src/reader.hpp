@@ -4,6 +4,7 @@
 #include "store.hpp"
 
 #include <plainroot/net/net.h>
+#include <plainroot/render/text.h>
 #include <plainroot/toolkit/toolkit.h>
 
 #include <array>
@@ -21,6 +22,7 @@ inline constexpr char user_agent[] = "Plainroot RSS/0.1";
 inline constexpr char app_id[] = "org.plainroot.Rss";
 inline constexpr char app_title[] = "Plainroot RSS";
 const char *_(const char *message);
+uint32_t content_direction(std::string_view text);
 plainroot_image *decode_feed_image(std::span<const uint8_t> bytes);
 
 class Reader final {
@@ -37,16 +39,36 @@ class Reader final {
     int64_t source;
     std::string summary, body, image_alt;
   };
+  struct RowText {
+    std::string value;
+    float font_size = 0;
+    std::unique_ptr<plainroot_render_text_layout, decltype(&plainroot_render_text_layout_destroy)>
+        layout{nullptr, plainroot_render_text_layout_destroy};
+    plainroot_render_text_metrics_v1 metrics{};
+  };
+  struct EntryRow {
+    Reader *owner = nullptr;
+    Widget *widget = nullptr;
+    RowText title;
+    RowText caption;
+  };
 
   bool build_ui();
   void show_window();
   void minimize();
+  void toggle_window_mode();
   void redraw();
   void layout_panes();
   void schedule_lists();
   void reset_entry_list();
   void rebuild_lists();
   void update_source_filter(bool sources_changed);
+  void rebuild_subscription_navigation();
+  void initialize_row_fonts(const plainroot_toolkit_font_set *fonts);
+  bool add_entry_row(const Article &article, size_t index);
+  void update_entry_unread(size_t index);
+  static int draw_entry_row(void *data, const plainroot_ui_rect_v1 *bounds,
+                            const plainroot_ui_theme_v1 *, plainroot_render_command_list_v2 *commands);
   void update_source();
   void update_article();
   void update_article_images(const std::vector<std::string> &urls);
@@ -94,6 +116,7 @@ class Reader final {
   unsigned net_source_ = 0, poll_source_ = 0, update_source_ = 0;
   uint32_t width_ = 1040, height_ = 720;
   bool compact_ = false, reading_ = false, unread_only_ = false, syncing_ = false;
+  bool show_subscriptions_ = true;
   int64_t managed_source_ = 0, filter_source_ = 0, selected_article_ = 0, pending_remove_ = 0;
   int64_t limit_ = 100, shown_source_ = 0;
   DateOrder date_order_ = DateOrder::newest_first;
@@ -101,8 +124,11 @@ class Reader final {
   std::string displayed_body_;
   std::vector<Source> sources_;
   std::vector<Article> articles_;
-  std::vector<Widget *> article_rows_;
+  std::unique_ptr<plainroot_render_text_context, decltype(&plainroot_render_text_context_destroy)>
+      row_fonts_{nullptr, plainroot_render_text_context_destroy};
+  std::vector<EntryRow> article_rows_;
   std::vector<Widget *> source_filter_items_;
+  std::string hyprctl_;
   std::map<int64_t, Status> status_;
   std::deque<int64_t> queue_;
   std::map<uint64_t, int64_t> pending_;
@@ -117,14 +143,19 @@ class Reader final {
   bool decoding_image_ = false;
 
   Widget *tabs_ = nullptr, *menu_ = nullptr, *minimize_item_ = nullptr;
+  Widget *subscriptions_item_ = nullptr, *subscriptions_ = nullptr, *subscription_list_ = nullptr;
+  Widget *subscription_choices_ = nullptr;
+  Widget *entry_filters_ = nullptr, *entry_body_viewport_ = nullptr, *search_ = nullptr;
+  Widget *pane_divider_ = nullptr;
   Widget *entries_ = nullptr, *detail_ = nullptr, *back_ = nullptr;
   Widget *source_viewport_ = nullptr, *article_viewport_ = nullptr, *detail_viewport_ = nullptr;
   Widget *article_list_container_ = nullptr;
   Widget *source_list_ = nullptr, *article_list_ = nullptr;
   Widget *source_controls_ = nullptr, *url_ = nullptr, *name_ = nullptr, *notify_ = nullptr;
-  Widget *source_status_ = nullptr, *source_filter_ = nullptr, *source_filter_menu_ = nullptr;
+  Widget *source_status_ = nullptr, *source_empty_ = nullptr;
+  Widget *source_filter_ = nullptr, *source_filter_menu_ = nullptr;
   Widget *mark_all_ = nullptr;
-  Widget *article_title_ = nullptr, *article_meta_ = nullptr, *article_text_ = nullptr;
+  Widget *article_feed_ = nullptr, *article_title_ = nullptr, *article_meta_ = nullptr, *article_text_ = nullptr;
   Widget *article_images_ = nullptr;
   Widget *article_image_status_ = nullptr;
   Widget *feedback_ = nullptr, *feedback_inset_ = nullptr;

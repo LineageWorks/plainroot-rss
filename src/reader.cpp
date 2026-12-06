@@ -11,8 +11,10 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <memory>
 #include <stdexcept>
+#include <unistd.h>
 
 namespace plainroot::rss {
 namespace {
@@ -51,6 +53,18 @@ std::array<uint8_t, 32 * 32 * 4> rss_icon() {
     }
   }
   return image;
+}
+
+std::string hyprland_control() {
+  const auto *instance = g_getenv("HYPRLAND_INSTANCE_SIGNATURE");
+  if (!instance || !*instance) return {};
+  const std::filesystem::path name(instance);
+  if (name != name.filename() || name == "." || name == "..") return {};
+  const auto socket = std::filesystem::path(g_get_user_runtime_dir()) / "hypr" / name / ".socket.sock";
+  std::error_code error;
+  if (!std::filesystem::is_socket(socket, error)) return {};
+  std::unique_ptr<gchar, decltype(&g_free)> path(g_find_program_in_path("hyprctl"), g_free);
+  return path ? path.get() : "";
 }
 
 }  // namespace
@@ -99,6 +113,8 @@ int Reader::run() {
       context(fonts ? plainroot_toolkit_ui_context_create_with_fonts_v1(fonts.get(), &ui) : nullptr,
               plainroot_ui_context_destroy);
   context_ = context.release();
+  initialize_row_fonts(fonts.get());
+  hyprctl_ = hyprland_control();
   if (!context_ || !build_ui()) throw std::runtime_error("could not build the RSS interface");
 
   if (plainroot_net_client_create_v1(nullptr, &net_) != PLAINROOT_NET_OK)
@@ -143,11 +159,12 @@ int Reader::run() {
       [](void *data) { static_cast<Reader *>(data)->invoke(&Reader::show_window); },
       [](void *data, uint32_t available) {
         auto &reader = *static_cast<Reader *>(data);
-        (void)plainroot_ui_widget_set_enabled_v1(reader.minimize_item_, available);
+        (void)plainroot_ui_widget_set_visible_v1(reader.minimize_item_, available);
         if (!available && !reader.window_) reader.invoke(&Reader::show_window);
         reader.redraw();
       }, this};
   (void)plainroot_toolkit_tray_item_create_v1(&tray, &tray_);
+  (void)plainroot_ui_widget_set_visible_v1(minimize_item_, plainroot_toolkit_tray_item_is_available_v1(tray_));
   refresh();
   if (plainroot_toolkit_application_run_v1(app_, detail.data(), detail.size()) !=
       PLAINROOT_TOOLKIT_RESULT_OK)
@@ -193,6 +210,20 @@ void Reader::show_window() {
         reader.image_renderer_ready_ = true;
         reader.invoke(&Reader::update_article);
       }, this);
+  plainroot_toolkit_shortcut_v1 back_shortcut{};
+  back_shortcut.struct_size = sizeof(back_shortcut);
+  back_shortcut.action_id = "back-to-entries";
+  back_shortcut.key = PLAINROOT_TOOLKIT_KEY_ESCAPE;
+  back_shortcut.callback = [](void *data, plainroot_toolkit_application *,
+                              plainroot_toolkit_window *, const char *) {
+    auto &reader = *static_cast<Reader *>(data);
+    uint32_t tab = 0;
+    if (reader.compact_ && reader.reading_ &&
+        plainroot_ui_tabs_get_active_v1(reader.tabs_, &tab) == PLAINROOT_UI_RESULT_OK && tab == 0)
+      reader.invoke(&Reader::back);
+  };
+  back_shortcut.user_data = this;
+  (void)plainroot_toolkit_window_set_shortcuts_v1(window_, &back_shortcut, 1);
 }
 
 void Reader::minimize() {
@@ -203,6 +234,28 @@ void Reader::minimize() {
     image_resources_.fill(0);
     update_article_images({});
   }
+}
+
+void Reader::toggle_window_mode() {
+  if (!window_ || hyprctl_.empty()) return;
+  const std::string command = "for _, window in pairs(hl.get_windows()) do "
+      "if window.pid == " + std::to_string(getpid()) + " and window.class == '" + app_id +
+      "' then hl.dispatch(hl.dsp.window.float({action='toggle', window=window})); return end end";
+  GError *failure = nullptr;
+  auto *process = g_subprocess_new(G_SUBPROCESS_FLAGS_NONE, &failure,
+                                  hyprctl_.c_str(), "eval", command.c_str(), nullptr);
+  if (!process) {
+    std::fprintf(stderr, "plainroot-rss: %s\n", failure ? failure->message : "unable to toggle floating mode");
+    g_clear_error(&failure);
+    return;
+  }
+  g_subprocess_wait_check_async(process, nullptr, [](GObject *object, GAsyncResult *result, gpointer) {
+    GError *failure = nullptr;
+    if (!g_subprocess_wait_check_finish(G_SUBPROCESS(object), result, &failure) && failure)
+      std::fprintf(stderr, "plainroot-rss: %s\n", failure->message);
+    g_clear_error(&failure);
+  }, nullptr);
+  g_object_unref(process);
 }
 
 void Reader::redraw() {
@@ -378,7 +431,11 @@ void Reader::show_source_entries() {
 }
 
 void Reader::filter_entries(int64_t source) {
-  if (filter_source_ != source) selected_article_ = 0;
+  if (filter_source_ != source) {
+    selected_article_ = 0;
+    reading_ = false;
+    layout_panes();
+  }
   filter_source_ = source;
   reset_entry_list();
 }
@@ -419,6 +476,10 @@ void Reader::toggle_unread() {
 void Reader::back() {
   reading_ = false;
   layout_panes();
+  const auto article = std::ranges::find(articles_, selected_article_, &Article::id);
+  const auto index = static_cast<size_t>(article - articles_.begin());
+  auto *focus = index < article_rows_.size() ? article_rows_[index].widget : search_;
+  (void)plainroot_ui_widget_accessibility_perform_action_v1(focus, PLAINROOT_UI_ACCESSIBILITY_ACTION_FOCUS);
   redraw();
 }
 
@@ -427,7 +488,13 @@ void Reader::more() {
   schedule_lists();
 }
 
-void Reader::show_menu() { (void)plainroot_ui_menu_set_open_v1(menu_, 1); }
+void Reader::show_menu() {
+  uint32_t tab = 0;
+  const bool entries_selected = plainroot_ui_tabs_get_active_v1(tabs_, &tab) == PLAINROOT_UI_RESULT_OK && tab == 0;
+  (void)plainroot_ui_widget_set_visible_v1(subscriptions_item_,
+                                          entries_selected && width_ >= 1200 && !sources_.empty());
+  (void)plainroot_ui_menu_set_open_v1(menu_, 1);
+}
 
 void Reader::error(const char *message) {
   set_text(feedback_, message);
